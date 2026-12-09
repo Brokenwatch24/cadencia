@@ -1,4 +1,4 @@
-name: Estilos de la comunidad
+name: Community styles
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   validar:
-    name: Validar estilos y actualizar el índice
+    name: Validate styles and update the index
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,13 +21,13 @@ jobs:
         with:
           node-version: 22
       # en las propuestas solo se valida; al entrar en main se regenera comunidad/indice.json (lo que lee la app)
-      - name: Validar
+      - name: Validate
         if: github.event_name == 'pull_request'
         run: npx --yes tsx@4 scripts/validar-estilos.ts
-      - name: Validar y regenerar el índice
+      - name: Validate and rebuild the index
         if: github.event_name != 'pull_request'
         run: npx --yes tsx@4 scripts/validar-estilos.ts --indice
-      - name: Guardar el índice
+      - name: Save the index
         if: github.event_name != 'pull_request'
         run: |
           if ! git diff --quiet -- comunidad/indice.json; then

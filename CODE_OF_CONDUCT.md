@@ -1,26 +1,26 @@
-# Código de conducta
+# Code of conduct
 
-Cadencia es un proyecto abierto a cualquier persona a la que le guste editar video, programar o crear. Queremos que sea un sitio agradable para todos, tengas la experiencia que tengas.
+Cadencia is open to anyone who likes editing video, coding or creating. We want it to be a pleasant place for everyone, whatever your experience.
 
-## Lo que esperamos
+## What we expect
 
-- Tratar a los demás con respeto y amabilidad, también cuando no estás de acuerdo.
-- Dar y recibir críticas sobre el trabajo, nunca sobre la persona.
-- Tener paciencia con quien está empezando: todos empezamos alguna vez.
-- Asumir buena fe y pedir aclaraciones antes de sacar conclusiones.
-- Dar crédito a quien hizo el trabajo, sea código, estilos o ideas.
+- Treat others with respect and kindness, including when you disagree.
+- Give and receive criticism about the work, never about the person.
+- Be patient with people who are just starting out: we all started at some point.
+- Assume good faith and ask for clarification before jumping to conclusions.
+- Give credit to whoever did the work, whether it's code, styles or ideas.
 
-## Lo que no aceptamos
+## What we don't accept
 
-- Insultos, burlas, acoso o comentarios discriminatorios por cualquier motivo.
-- Publicar información privada de otras personas sin su permiso.
-- Subir a la biblioteca de la comunidad material que no sea tuyo o que tenga contenido ofensivo.
-- Spam, autopromoción insistente o comportamiento que impida la conversación.
+- Insults, mockery, harassment or discriminatory comments of any kind.
+- Publishing other people's private information without their permission.
+- Uploading material to the community library that isn't yours or that is offensive.
+- Spam, persistent self-promotion or behavior that derails the conversation.
 
-## Si ves algo
+## If you see something
 
-Escríbelo a los mantenedores abriendo un [aviso privado de seguridad](https://github.com/Brokenwatch24/cadencia/security/advisories/new), o contacta directamente con [@Brokenwatch24](https://github.com/Brokenwatch24). Trataremos cada caso con discreción.
+Tell the maintainers by opening a [private security advisory](https://github.com/Brokenwatch24/cadencia/security/advisories/new), or contact [@Brokenwatch24](https://github.com/Brokenwatch24) directly. We'll handle every case discreetly.
 
-Los mantenedores pueden editar o borrar comentarios, código, estilos o issues que no respeten este código, y bloquear temporal o permanentemente a quien lo incumpla repetidamente.
+Maintainers may edit or remove comments, code, styles or issues that don't follow this code, and temporarily or permanently block anyone who repeatedly breaks it.
 
-Este código se aplica en el repositorio, en sus issues y discusiones, y en cualquier espacio donde representes al proyecto.
+This code applies in the repository, its issues and discussions, and any space where you represent the project.

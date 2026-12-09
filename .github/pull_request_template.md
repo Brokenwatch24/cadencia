@@ -1,14 +1,14 @@
-## Qué cambia
+## What changes
 
-<!-- Describe el cambio y por qué. Enlaza el issue si existe: «Cierra #12» -->
+<!-- Describe the change and why. Link the issue if there is one: "Closes #12" -->
 
-## Cómo probarlo
+## How to test it
 
-<!-- Pasos para ver el cambio en la app -->
+<!-- Steps to see the change in the app -->
 
-## Comprobaciones
+## Checklist
 
-- [ ] `npm run typecheck` queda limpio
-- [ ] Lo probé en la app (y, si afecta al render, exporté un video)
-- [ ] Si cambia algo visible, añadí una captura o GIF
-- [ ] Acepto las condiciones de [CONTRIBUTING.md](../CONTRIBUTING.md#derechos-sobre-tu-contribución)
+- [ ] `npm run typecheck` and `npm run i18n:check` are clean
+- [ ] I tried it in the app (and exported a video, if it affects the render)
+- [ ] If something visible changes, I added a screenshot or GIF
+- [ ] I accept the terms in [CONTRIBUTING.md](../CONTRIBUTING.md#rights-to-your-contribution)

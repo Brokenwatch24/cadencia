@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 🎨 Compartir un estilo
+  - name: 🎨 Share a style
     url: https://github.com/Brokenwatch24/cadencia/tree/main/comunidad
-    about: Publica tu .estilo desde la app (botón del globo) o súbelo a comunidad/estilos.
-  - name: 🔒 Problema de seguridad
+    about: Publish your .estilo from the app (globe button) or upload it to comunidad/estilos.
+  - name: 🔒 Security issue
     url: https://github.com/Brokenwatch24/cadencia/security/advisories/new
-    about: Repórtalo en privado, nunca en un issue público.
+    about: Report it privately, never in a public issue.

@@ -1,4 +1,4 @@
-name: Comprobaciones
+name: Checks
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   tipos:
-    name: Tipos de TypeScript
+    name: Types and translations
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

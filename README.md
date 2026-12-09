@@ -1,76 +1,77 @@
 <div align="center">
 
-<img src="build/icon.png" width="96" alt="Icono de Cadencia" />
+<img src="build/icon.png" width="96" alt="Cadencia icon" />
 
 # Cadencia
 
-**El editor de video de escritorio que manejas conversando con Claude.**
+**The desktop video editor you drive by chatting with Claude.**
 
-Timeline de verdad, subtítulos animados, color, rampas de velocidad, seguimiento de caras, multicámara y estilos de edición compartidos por la comunidad. Todo local, en tu PC.
+A real timeline, animated captions, color grading, speed ramps, face tracking, multicam, series and editing styles shared by the community. Everything runs locally, on your PC.
 
-[![Release](https://img.shields.io/github/v/release/Brokenwatch24/cadencia?label=versi%C3%B3n&color=f2766a)](https://github.com/Brokenwatch24/cadencia/releases)
-[![Licencia: FSL-1.1-ALv2](https://img.shields.io/badge/licencia-FSL--1.1--ALv2-b48cf2)](LICENSE.md)
+[![Release](https://img.shields.io/github/v/release/Brokenwatch24/cadencia?label=release&color=f2766a)](https://github.com/Brokenwatch24/cadencia/releases)
+[![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-b48cf2)](LICENSE.md)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0c0b0e)
-[![Contribuciones bienvenidas](https://img.shields.io/badge/PRs-bienvenidos-7fd6a4)](CONTRIBUTING.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-7fd6a4)](CONTRIBUTING.md)
 
-[Instalar](#instalación) · [Funciones](#qué-puedes-hacer) · [Estilos de la comunidad](#estilos-de-la-comunidad) · [Contribuir](CONTRIBUTING.md) · [English](#english)
+**English** · [Español](README.es.md) · [中文](README.zh.md)
 
-<img src="docs/capturas/editor.png" alt="Editor de Cadencia con un reel vertical, subtítulos, b-roll y el panel de Claude" />
+[Install](#installation) · [Features](#what-you-can-do) · [Community styles](#community-styles) · [Contributing](CONTRIBUTING.md)
+
+<img src="docs/capturas/editor.png" alt="Cadencia editor with a vertical reel, captions, b-roll and the Claude panel" />
 
 </div>
 
 ---
 
-## ¿Qué es Cadencia?
+## What is Cadencia?
 
-Cadencia es un editor de video que está entre CapCut y DaVinci Resolve, con una diferencia: **puedes pedirle los cambios a Claude en lenguaje normal**. Seleccionas un trozo del timeline y escribes, por ejemplo, «haz este tramo más dinámico», «pon subtítulos estilo karaoke» o «quita los silencios». Claude lo hace sobre el mismo timeline que tú editas a mano. Sus cambios aparecen en violeta hasta que los aceptas, y se deshacen con un clic.
+Cadencia is a video editor that sits somewhere between CapCut and DaVinci Resolve, with one difference: **you can ask Claude for changes in plain language**. Select part of the timeline and type something like "make this part more dynamic", "add karaoke-style captions" or "remove the silences". Claude makes the edit on the same timeline you edit by hand. Its changes show up in purple until you accept them, and you can undo them with one click.
 
-- **Local y privado.** Tus videos no salen de tu PC. Transcripción, quitar fondos y seguimiento funcionan en tu equipo.
-- **Usa tu suscripción de Claude.** Cadencia habla con [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), sin llaves de API.
-- **Un editor completo.** Cortes, recortes, keyframes, transiciones, máscaras, LUTs, rampas, multicámara… No es solo un chat.
-- **Estilos compartibles.** Guarda el «look» de un video (tipografía, subtítulos, color, transiciones, zooms) como un archivo `.estilo` y compártelo con la comunidad.
+- **Local and private.** Your videos never leave your PC. Transcription, background removal and tracking all run on your machine.
+- **Uses your Claude subscription.** Cadencia talks to [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), no API keys needed.
+- **A full editor.** Cuts, trims, keyframes, transitions, masks, LUTs, speed ramps, multicam… It's not just a chat box.
+- **Shareable styles.** Save the look of a video (fonts, captions, color, transitions, zooms) as a `.estilo` file and share it with the community.
+- **In your language.** The interface is in English (default), Spanish and Chinese; switch it from the top bar. Claude replies in the language you pick.
 
-- **En tu idioma.** La interfaz está en inglés (por defecto), español y chino; se cambia con el selector de la barra superior. Claude te responde en el idioma que elijas.
+> A young project under active development. It currently runs on **Windows**; macOS and Linux are on the [roadmap](#roadmap).
 
-> Proyecto joven y en desarrollo activo. Por ahora funciona en **Windows**; macOS y Linux están en la [hoja de ruta](#hoja-de-ruta).
-
-## Qué puedes hacer
+## What you can do
 
 | | |
 |---|---|
-| <img src="docs/capturas/texto.png" alt="Editar el video desde la transcripción" /> | **Editar desde el texto.** La voz se transcribe sola. Borra palabras en la transcripción y se corta el video; quita silencios y muletillas de una vez. |
-| <img src="docs/capturas/color.png" alt="Panel de color con ruedas y curvas" /> | **Color de verdad.** Looks (teal & orange, cálido, mate…), ruedas de sombras, medios y luces, curvas maestra y RGB, LUTs `.cube` (D-Log M y otras) y croma verde o azul. Se ve igual en el visor y al exportar. |
-| <img src="docs/capturas/movimiento.png" alt="Panel de movimiento con rampa de velocidad" /> | **Movimiento.** Rampas de velocidad con curva editable (el sonido se acelera sin voz de ardilla), estabilización, seguimiento de caras (también lejanas) para textos, stickers y máscaras, y multicámara sincronizada por audio. |
-| <img src="docs/capturas/titulos.png" alt="Plantillas de títulos y stickers animados" /> | **Títulos y stickers.** Plantillas animadas (impacto, tercio inferior, neón, máquina de escribir, cuenta atrás, suscríbete…), 48 stickers con movimiento continuo y más de 25 tipografías incluidas. |
-| <img src="docs/capturas/efectos.png" alt="Panel de efectos con máscaras" /> | **Efectos y fondo con IA.** Viñeta, grano, enfoque, blanco y negro, máscaras con borde suave, y quitar o difuminar el fondo sin pantalla verde (MediaPipe, en tu PC). |
-| <img src="docs/capturas/series.png" alt="Página de una serie con sus capítulos" /> | **Series.** Crea una serie con su estilo gráfico, su guía (tono, estructura, lo que se repite) y su tipo: **creada con Claude** (sin grabar nada: fondos animados, textos, infografías, voz y música generadas) o **con tus grabaciones**. Luego escribe el tema del capítulo nuevo y Claude lo monta siguiendo la serie y la estructura del capítulo anterior. |
-| <img src="docs/capturas/opciones.png" alt="Vista previa de varias opciones de Claude" /> | **Opciones para elegir.** Pide de 1 a 4 versiones de un mismo cambio («más dinámico», «otro fondo», un capítulo entero…). Claude prepara cada una por separado, las previsualizas con flechas y aplicas la que te guste; las demás se descartan. |
-| <img src="docs/capturas/audio.png" alt="Panel de audio" /> | **Audio.** Voz limpia (reducción de ruido), normalizar volumen, la música baja sola cuando hablas, cortes al ritmo de la música y generación de música, voces y efectos con ElevenLabs si conectas tu llave. |
+| <img src="docs/capturas/texto.png" alt="Editing the video from its transcript" /> | **Edit from the transcript.** Speech is transcribed automatically. Delete words in the transcript and the video gets cut; remove silences and filler words in one go. |
+| <img src="docs/capturas/color.png" alt="Color panel with wheels and curves" /> | **Real color grading.** Looks (teal & orange, warm, matte…), shadow/midtone/highlight wheels, master and RGB curves, `.cube` LUTs (D-Log M and others) and green or blue screen keying. It looks the same in the viewer and in the export. |
+| <img src="docs/capturas/movimiento.png" alt="Motion panel with a speed ramp" /> | **Motion.** Speed ramps with an editable curve (audio speeds up without the chipmunk voice), stabilization, face tracking (even for distant faces) for text, stickers and masks, and multicam synced by audio. |
+| <img src="docs/capturas/titulos.png" alt="Animated title templates and stickers" /> | **Titles and stickers.** Animated templates (impact, lower third, neon, typewriter, countdown, subscribe…), 48 stickers with continuous motion and more than 25 bundled fonts. |
+| <img src="docs/capturas/efectos.png" alt="Effects panel with masks" /> | **Effects and AI background.** Vignette, grain, sharpen, black and white, soft-edged masks, and removing or blurring the background without a green screen (MediaPipe, on your PC). |
+| <img src="docs/capturas/series.png" alt="A series page with its episodes" /> | **Series.** Create a series with its own visual style, a guide (tone, structure, recurring elements) and a type: **made with Claude** (no filming: animated backgrounds, text, infographics, generated voice and music) or **with your footage**. Then type the topic of the next episode and Claude builds it following the series and the previous episode's structure. |
+| <img src="docs/capturas/opciones.png" alt="Previewing several options from Claude" /> | **Options to choose from.** Ask for 1 to 4 versions of the same change ("more dynamic", "a different background", a whole episode…). Claude prepares each one separately, you flip through them in a preview and apply the one you like; the rest are discarded. |
+| <img src="docs/capturas/audio.png" alt="Audio panel" /> | **Audio.** Clean voice (noise reduction), loudness normalization, music that ducks automatically when you speak, cuts on the beat, and music, voice and sound effect generation with ElevenLabs if you connect your key. |
 
-<p align="center"><img src="docs/capturas/infografias.png" alt="Infografías animadas: tarjeta, contador, lista y cierre" /></p>
+<p align="center"><img src="docs/capturas/infografias.png" alt="Animated infographics: card, counter, list and outro" /></p>
 
-**Infografías animadas:** contador, barras, lista, progreso, cita, tarjeta con icono, comparación y fondos animados. Se insertan desde *Títulos* o las crea Claude, y se editan como cualquier texto (fuente, color, posición, animación).
+**Animated infographics:** counter, bars, list, progress, quote, icon card, comparison and animated backgrounds. Insert them from *Titles* or let Claude create them, and edit them like any other text (font, color, position, animation).
 
-**Y además:**
-- Formatos 9:16, 16:9, 1:1 y 4:5, con zonas seguras de TikTok, Reels y Shorts.
-- Exportación con aceleración por GPU (NVENC) si tienes una NVIDIA.
-- Historial completo con deshacer y rehacer: cada cambio, tuyo o de Claude.
+**And also:**
+- 9:16, 16:9, 1:1 and 4:5 formats, with TikTok, Reels and Shorts safe zones.
+- GPU-accelerated export (NVENC) if you have an NVIDIA card.
+- Full history with undo and redo: every change, yours or Claude's.
 
-## Instalación
+## Installation
 
-### 1. Lo que necesitas
+### 1. What you need
 
-| Programa | Para qué | Cómo instalarlo |
+| Program | What for | How to install it |
 |---|---|---|
-| [Node.js](https://nodejs.org) 20 o superior | Ejecutar Cadencia | `winget install OpenJS.NodeJS.LTS` |
-| [Git](https://git-scm.com) | Descargar Cadencia y actualizarla | `winget install Git.Git` |
-| [FFmpeg](https://ffmpeg.org) | Procesar video y audio | `winget install Gyan.FFmpeg` |
-| [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) | Editar conversando (con tu suscripción de Claude) | `npm install -g @anthropic-ai/claude-code` y luego `claude` para iniciar sesión |
-| [Python](https://www.python.org) 3.10 – 3.12 *(opcional)* | Transcripción local, fondo con IA y seguimiento | `winget install Python.Python.3.12` |
+| [Node.js](https://nodejs.org) 20 or later | Running Cadencia | `winget install OpenJS.NodeJS.LTS` |
+| [Git](https://git-scm.com) | Downloading and updating Cadencia | `winget install Git.Git` |
+| [FFmpeg](https://ffmpeg.org) | Processing video and audio | `winget install Gyan.FFmpeg` |
+| [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) | Editing by chatting (with your Claude subscription) | `npm install -g @anthropic-ai/claude-code`, then run `claude` to sign in |
+| [Python](https://www.python.org) 3.10 – 3.12 *(optional)* | Local transcription, AI background and tracking | `winget install Python.Python.3.12` |
 
-Después de instalarlos, cierra y vuelve a abrir la terminal para que Windows los encuentre.
+After installing them, close and reopen the terminal so Windows can find them.
 
-### 2. Descargar e instalar Cadencia
+### 2. Download and install Cadencia
 
 ```powershell
 git clone https://github.com/Brokenwatch24/cadencia.git
@@ -78,111 +79,101 @@ cd cadencia
 npm install
 ```
 
-Opcional, pero recomendado:
+Optional, but recommended:
 
 ```powershell
-npm run setup:whisper   # transcripción local (subtítulos y editar desde el texto)
-npm run setup:fondo     # quitar fondos, seguimiento de caras y personas
+npm run setup:whisper   # local transcription (captions and editing from the transcript)
+npm run setup:fondo     # background removal, face and person tracking
 ```
 
-### 3. Abrir la app
+### 3. Open the app
 
 ```powershell
 npm run app
 ```
 
-La primera vez prepara la interfaz, lo que tarda unos segundos. Para tenerla a mano como cualquier otro programa:
+The first launch builds the interface, which takes a few seconds. To keep it handy like any other program:
 
 ```powershell
-npm run acceso-directo   # crea «Cadencia» en el Escritorio y en el menú Inicio
+npm run acceso-directo   # creates a "Cadencia" shortcut on the Desktop and in the Start menu
 ```
 
-### Actualizaciones
+### Updates
 
-Cadencia se actualiza sola. Cada vez que la abres mira si hay una [versión nueva](https://github.com/Brokenwatch24/cadencia/releases) y te pregunta si quieres instalarla. Si aceptas, descarga los cambios, instala lo necesario y se reinicia. También puedes actualizar a mano con `git pull` y `npm install`.
+Cadencia updates itself. Every time you open it, it checks for a [new release](https://github.com/Brokenwatch24/cadencia/releases) and asks whether you want to install it. If you accept, it downloads the changes, installs what's needed and restarts. You can also update by hand with `git pull` and `npm install`.
 
-## Editar con Claude
+## Editing with Claude
 
-En el panel de la derecha escribe lo que quieres. Si seleccionas antes un rango del timeline o un trozo de la transcripción, Claude trabaja solo sobre esa parte.
+Type what you want in the panel on the right. If you first select a range on the timeline or part of the transcript, Claude works only on that part.
 
-> «Quita los silencios y las muletillas» · «Subtítulos de 3 palabras con la palabra activa en amarillo» · «Zoom suave cuando dice "lo más importante"» · «Pon el b-roll del atardecer cuando habla del viaje» · «Haz que el emoji 🔥 siga su cara»
+> "Remove the silences and filler words" · "3-word captions with the active word in yellow" · "Slow zoom when he says 'the most important thing'" · "Put the sunset b-roll where she talks about the trip" · "Make the 🔥 emoji follow his face"
 
-Con el selector **1 2 3 4** junto a *Enviar* eliges cuántas opciones quieres: con más de una, Claude prepara varias versiones en copias del proyecto y tú eliges cuál aplicar después de verlas.
+The **1 2 3 4** picker next to *Send* sets how many options you want: with more than one, Claude prepares several versions in copies of the project and you choose which one to apply after watching them.
 
-Claude edita con las mismas herramientas que la interfaz, expuestas como servidor [MCP](https://modelcontextprotocol.io): `cut_ranges`, `add_text`, `add_graphic`, `add_zoom`, `color_grade`, `speed_ramp`, `follow`, `multicam`, `apply_style` y muchas más. Por eso todo lo que hace se puede retocar a mano o deshacer.
+Claude edits with the same tools as the interface, exposed as an [MCP](https://modelcontextprotocol.io) server: `cut_ranges`, `add_text`, `add_graphic`, `add_zoom`, `color_grade`, `speed_ramp`, `follow`, `multicam`, `apply_style` and many more. That's why everything it does can be tweaked by hand or undone.
 
-## Estilos de la comunidad
+## Community styles
 
-<img src="docs/capturas/estilos.png" alt="Panel de estilos con la comunidad en línea" width="720" />
+<img src="docs/capturas/estilos.png" alt="Styles panel with the online community library" width="720" />
 
-Un **estilo** (`.estilo`) guarda cómo se ve un video: tipografías y colores de los textos, subtítulos, color, transiciones y zooms. **Nunca incluye tus videos ni tus llaves.**
+A **style** (`.estilo`) stores how a video looks: text fonts and colors, captions, color grading, transitions and zooms. **It never includes your videos or your keys.**
 
-- **Usar estilos de otros:** panel *Estilos* → *Comunidad en línea*. Los estilos salen de la carpeta [`comunidad/estilos`](comunidad/estilos) de este repositorio. Aplícalos completos o por partes, o guárdalos en «Mis estilos».
-- **Publicar el tuyo:** en el panel *Estilos* pulsa *Crear* para guardar el aspecto de tu proyecto, y luego el botón del globo. Se abre GitHub con el archivo ya escrito; solo tienes que pulsar *Propose changes*. Cuando se apruebe, lo verá todo el mundo.
-- **Compartir solo con tu equipo:** conecta una carpeta compartida (Google Drive, Dropbox, OneDrive o de red).
+- **Use other people's styles:** *Styles* panel → *Online community*. Styles come from the [`comunidad/estilos`](comunidad/estilos) folder of this repository. Apply them whole or in parts, or save them to "My styles".
+- **Publish yours:** in the *Styles* panel, click *Create* to save your project's look, then the globe button. GitHub opens with the file already written; just click *Propose changes*. Once it's approved, everyone will see it.
+- **Share only with your team:** connect a shared folder (Google Drive, Dropbox, OneDrive or a network drive).
 
-Más detalles en [comunidad/README.md](comunidad/README.md).
+More details in [comunidad/README.md](comunidad/README.md).
 
-## Atajos de teclado
+## Keyboard shortcuts
 
-| Atajo | Acción | Atajo | Acción |
+| Shortcut | Action | Shortcut | Action |
 |---|---|---|---|
-| `Espacio` | Reproducir / pausar | `Ctrl` `B` | Cortar en el cabezal |
-| `←` `→` | Fotograma anterior / siguiente | `Supr` | Borrar clip |
-| `Inicio` `Fin` | Ir al principio / final | `Ctrl` `Z` / `Ctrl` `Y` | Deshacer / rehacer |
-| `+` `-` | Acercar / alejar el timeline | `Ctrl` `C` `X` `V` `D` | Copiar, cortar, pegar, duplicar |
-| `1` – `9` | Cambiar de cámara (multicámara) | `Ctrl` `K` | Escribirle a Claude |
-| `F11` | Pantalla completa | `F5` | Recargar la interfaz |
+| `Space` | Play / pause | `Ctrl` `B` | Split at the playhead |
+| `←` `→` | Previous / next frame | `Del` | Delete clip |
+| `Home` `End` | Go to start / end | `Ctrl` `Z` / `Ctrl` `Y` | Undo / redo |
+| `+` `-` | Zoom the timeline in / out | `Ctrl` `C` `X` `V` `D` | Copy, cut, paste, duplicate |
+| `1` – `9` | Switch camera (multicam) | `Ctrl` `K` | Message Claude |
+| `F11` | Full screen | `F5` | Reload the interface |
 
-## Cómo está hecho
+## How it's built
 
-| Parte | Tecnología |
+| Part | Technology |
 |---|---|
-| App de escritorio | Electron |
-| Interfaz | React + Vite + TypeScript (`src/`) |
-| Vista previa y exportación | [Remotion](https://www.remotion.dev) (el mismo código pinta el visor y el render) |
-| Servidor local | Express + WebSocket (`server/`): proyectos, medios, FFmpeg, exportación y el puente con Claude Code |
-| Modelo del proyecto | Un JSON con operaciones puras compartidas por la interfaz y Claude (`shared/ops.ts`) |
-| IA local | faster-whisper (transcripción) y MediaPipe (segmentación, caras) |
+| Desktop app | Electron |
+| Interface | React + Vite + TypeScript (`src/`) |
+| Preview and export | [Remotion](https://www.remotion.dev) (the same code draws the viewer and the render) |
+| Local server | Express + WebSocket (`server/`): projects, media, FFmpeg, export and the bridge to Claude Code |
+| Project model | A JSON document with pure operations shared by the interface and Claude (`shared/ops.ts`) |
+| Local AI | faster-whisper (transcription) and MediaPipe (segmentation, faces) |
 
-La guía para desarrolladores está en [CONTRIBUTING.md](CONTRIBUTING.md).
+The developer guide is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Hoja de ruta
+## Roadmap
 
-- [ ] Instalador `.exe` con todo incluido (sin instalar Node, FFmpeg ni Python a mano)
-- [ ] macOS y Linux
-- [ ] Proxies automáticos para proyectos largos en 4K
-- [ ] Seguimiento de objetos (no solo personas)
-- [ ] Galería web de estilos con vista previa
-- [x] Interfaz en inglés, español y chino
-- [ ] Más idiomas (portugués, francés…): [cómo traducir](CONTRIBUTING.md#traducir-la-interfaz)
+- [ ] All-in-one `.exe` installer (no need to install Node, FFmpeg or Python by hand)
+- [ ] macOS and Linux
+- [ ] Automatic proxies for long 4K projects
+- [ ] Object tracking (not just people)
+- [ ] Web gallery of styles with previews
+- [x] Interface in English, Spanish and Chinese
+- [x] Series, options with preview and animated infographics
+- [ ] More languages (Portuguese, French…): [how to translate](CONTRIBUTING.md#translating-the-ui)
 
-¿Quieres ayudar con alguna? Mira los [issues abiertos](https://github.com/Brokenwatch24/cadencia/issues).
+Want to help with one of these? Check the [open issues](https://github.com/Brokenwatch24/cadencia/issues).
 
-## Contribuir
+## Contributing
 
-Toda ayuda cuenta: reportar un error, proponer una idea, publicar un estilo, mejorar la documentación o enviar código. Empieza por [CONTRIBUTING.md](CONTRIBUTING.md) y por el [código de conducta](CODE_OF_CONDUCT.md).
+Every bit of help counts: reporting a bug, suggesting an idea, publishing a style, improving the docs or sending code. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Issues and discussions are welcome in English, Spanish or Chinese.
 
-## Licencia
+## License
 
-Cadencia usa la **[Functional Source License 1.1 (FSL-1.1-ALv2)](LICENSE.md)**:
+Cadencia uses the **[Functional Source License 1.1 (FSL-1.1-ALv2)](LICENSE.md)**:
 
-- ✅ Puedes usarla gratis, también para editar videos comerciales y para el trabajo de tu empresa.
-- ✅ Puedes leer, modificar y compartir el código, y contribuir con mejoras.
-- ❌ No puedes usarla para crear o vender un producto o servicio que compita con Cadencia.
-- 🔓 Cada versión pasa a ser **Apache 2.0** (totalmente libre) a los dos años de publicarse.
+- ✅ You can use it for free, including for commercial video work and inside your company.
+- ✅ You can read, modify and share the code, and contribute improvements.
+- ❌ You can't use it to build or sell a product or service that competes with Cadencia.
+- 🔓 Each version becomes **Apache 2.0** (fully open) two years after its release.
 
-Cadencia usa **[Remotion](https://www.remotion.dev)**, que tiene su propia licencia: es gratis para personas y empresas de hasta 3 personas, y las organizaciones más grandes necesitan una [licencia de empresa de Remotion](https://www.remotion.dev/license).
+Cadencia uses **[Remotion](https://www.remotion.dev)**, which has its own license: it's free for individuals and companies of up to 3 people, and larger organizations need a [Remotion company license](https://www.remotion.dev/license).
 
-Cadencia es un proyecto independiente. No está afiliado a Anthropic ni a ninguna de las marcas mencionadas. «Claude» es una marca de Anthropic.
-
----
-
-## English
-
-**Cadencia is a local desktop video editor you drive by chatting with Claude.** It has a real timeline, transcript-based editing, animated captions, color wheels and curves, speed ramps, stabilization, face tracking for stickers and masks, audio-synced multicam, AI background removal (on-device) and shareable editing *styles* with a community library hosted in this repo. Claude edits the same timeline you do through an MCP server, using your Claude subscription via Claude Code. Its changes show up in purple until you accept them. **Series** keep a fixed format (style, guide, footage or fully generated) and Claude builds each new episode from just a topic; ask for **1–4 options** of any change and preview them before applying one. Animated **infographics** (counters, bars, lists, progress rings, quotes, cards, comparisons, animated backgrounds) let Claude make whole videos without footage.
-
-- **Install (Windows):** Node.js 20+, Git, FFmpeg and Claude Code, then `git clone`, `npm install`, `npm run app`. See [Instalación](#instalación).
-- **Updates:** the app checks GitHub Releases on launch and updates itself.
-- **License:** [FSL-1.1-ALv2](LICENSE.md). It is free to use, including for commercial video work. You can't use it to build a competing product, and each version becomes Apache 2.0 after two years.
-- **Languages:** the UI is in English by default, with Spanish and Simplified Chinese available from the language picker in the top bar. Claude replies in the language you pick. Want to add another language? See [Traducir la interfaz](CONTRIBUTING.md#traducir-la-interfaz).
+Cadencia is an independent project. It is not affiliated with Anthropic or any of the brands mentioned. "Claude" is a trademark of Anthropic.

@@ -1,19 +1,19 @@
-# Seguridad
+# Security
 
-Cadencia corre en tu PC y abre un servidor local solo en `127.0.0.1` (no accesible desde la red). Aun así, nos tomamos en serio cualquier fallo de seguridad.
+Cadencia runs on your PC and opens a local server only on `127.0.0.1` (not reachable from the network). Even so, we take any security issue seriously.
 
-## Cómo reportar un problema
+## How to report a problem
 
-**No abras un issue público.** Usa un [aviso privado de seguridad de GitHub](https://github.com/Brokenwatch24/cadencia/security/advisories/new) con:
+**Don't open a public issue.** Use a [private GitHub security advisory](https://github.com/Brokenwatch24/cadencia/security/advisories/new) with:
 
-- qué versión usas (`package.json` → `version`),
-- qué puede hacer alguien con el fallo,
-- cómo reproducirlo.
+- which version you're using (`package.json` → `version`),
+- what someone could do with the flaw,
+- how to reproduce it.
 
-Te responderemos lo antes posible y te daremos crédito en la corrección si lo deseas.
+We'll reply as soon as possible and credit you in the fix if you'd like.
 
-## Qué nos interesa especialmente
+## What we're especially interested in
 
-- Que una página web pueda llamar a la API local de Cadencia.
-- Que un archivo `.estilo` o un proyecto pueda ejecutar código o leer archivos que no debe.
-- Cualquier forma de que tus llaves (ElevenLabs, etc.) salgan de `~/.cadencia/conexiones.json`.
+- A web page being able to call Cadencia's local API.
+- A `.estilo` file or a project being able to run code or read files it shouldn't.
+- Any way for your keys (ElevenLabs, etc.) to leave `~/.cadencia/conexiones.json`.

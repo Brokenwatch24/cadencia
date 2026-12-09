@@ -1,102 +1,105 @@
-# Cómo contribuir a Cadencia
+# Contributing to Cadencia
 
-¡Gracias por querer ayudar! Cadencia mejora con cada error reportado, cada idea y cada estilo publicado. No hace falta saber programar para contribuir.
+Thanks for wanting to help! Cadencia gets better with every bug report, every idea and every published style. You don't need to know how to code to contribute, and you can write to us in English, Spanish or Chinese.
 
-## Formas de ayudar
+## Ways to help
 
-| Quiero… | Cómo |
+| I want to… | How |
 |---|---|
-| Reportar un error | Abre un [issue de error](https://github.com/Brokenwatch24/cadencia/issues/new?template=error.yml). Incluye qué hiciste, qué esperabas y qué pasó. Si puedes, añade el registro del servidor (en la app: `%APPDATA%\Cadencia\logs\servidor.log`). |
-| Proponer una función | Abre un [issue de idea](https://github.com/Brokenwatch24/cadencia/issues/new?template=idea.yml) y cuenta qué problema resolvería. |
-| Compartir un estilo | Publícalo desde la app (botón del globo en *Estilos*) o súbelo a [`comunidad/estilos`](comunidad/estilos). Lee [comunidad/README.md](comunidad/README.md). |
-| Mejorar la documentación | Edita el `.md` directamente en GitHub y propón el cambio. |
-| Programar | Sigue leyendo. Los issues marcados como [`buen primer issue`](https://github.com/Brokenwatch24/cadencia/labels/buen%20primer%20issue) son un buen punto de partida. |
+| Report a bug | Open a [bug report](https://github.com/Brokenwatch24/cadencia/issues/new?template=error.yml). Include what you did, what you expected and what happened. If you can, attach the server log (in the app: `%APPDATA%\Cadencia\logs\servidor.log`). |
+| Suggest a feature | Open an [idea](https://github.com/Brokenwatch24/cadencia/issues/new?template=idea.yml) and tell us what problem it would solve. |
+| Share a style | Publish it from the app (globe button in *Styles*) or upload it to [`comunidad/estilos`](comunidad/estilos). Read [comunidad/README.md](comunidad/README.md). |
+| Improve the docs | Edit the `.md` file directly on GitHub and propose the change. |
+| Write code | Keep reading. Issues labeled [`good first issue`](https://github.com/Brokenwatch24/cadencia/labels/good%20first%20issue) are a good place to start. |
 
-Antes de empezar algo grande, abre un issue para hablarlo; así nadie trabaja dos veces en lo mismo.
+Before starting something big, open an issue to talk it over, so nobody does the same work twice.
 
-## Preparar el entorno
+## Setting up
 
-Necesitas lo mismo que para usar Cadencia (ver el [README](README.md#instalación)). Después:
+You need the same things as for using Cadencia (see the [README](README.md#installation)). Then:
 
 ```powershell
-git clone https://github.com/<tu-usuario>/cadencia.git   # tu fork
+git clone https://github.com/<your-username>/cadencia.git   # your fork
 cd cadencia
 npm install
-npm run app:dev     # app de escritorio con recarga en caliente
-# o bien
-npm run dev         # solo servidor + interfaz en el navegador (http://127.0.0.1:4716)
+npm run app:dev     # desktop app with hot reload
+# or
+npm run dev         # just the server + the interface in your browser (http://127.0.0.1:4716)
 ```
 
-Comandos útiles:
+Useful commands:
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `npm run typecheck` | Comprueba los tipos de TypeScript (debe quedar limpio antes de un PR) |
-| `npm run build` | Comprueba los tipos y compila la interfaz en `dist/` |
-| `npm run capturas` | Regenera las capturas del README con un proyecto de demo (no usa videos de nadie) |
-| `npm run icono` | Regenera el icono de la app |
+| `npm run typecheck` | Checks TypeScript types (must be clean before a PR) |
+| `npm run build` | Checks types and builds the interface into `dist/` |
+| `npm run i18n:check` | Checks that every interface text has its translations (see [Translating the UI](#translating-the-ui)) |
+| `npm run capturas` | Regenerates the README screenshots from a demo project (uses nobody's videos) |
+| `npm run icono` | Regenerates the app icon |
 
-Tus proyectos de prueba se guardan en `workspace/`, que nunca se sube al repositorio. Para probar sin tocar tus proyectos reales, usa otra carpeta: `$env:CADENCIA_HOME = "C:\ruta\pruebas"`.
+Your test projects are saved in `workspace/`, which is never committed. To test without touching your real projects, use another folder: `$env:CADENCIA_HOME = "C:\path\to\tests"`.
 
-## Cómo está organizado el código
+## How the code is organized
 
 ```
-electron/       app de escritorio (ventana, arranque del servidor, actualizaciones)
-server/         servidor local: API, medios, FFmpeg, exportación, Claude Code, herramientas MCP
-  mcp.ts          herramientas que usa Claude (cada una llama a la misma API que la interfaz)
-  motion.ts       rampas, estabilización y seguimiento
-  series.ts       series: capítulos y las instrucciones con las que Claude los monta
-  variants.ts     opciones de Claude (copias del proyecto para previsualizar y elegir)
-  *_worker.py     procesos de IA local (transcripción, segmentación, seguimiento)
-shared/         lógica compartida por servidor, interfaz y render
-  ops.ts          operaciones puras sobre el proyecto (TODA edición pasa por aquí)
-  types.ts        modelo de datos del proyecto
-  graphics.ts     infografías animadas (modelos; se dibujan en src/remotion/Graphic.tsx)
-src/            interfaz (React)
-  remotion/       composición de Remotion: lo que se ve en el visor y en el video exportado
-  editor/         paneles, timeline, inspector
-comunidad/      biblioteca en línea de estilos (.estilo)
-scripts/        utilidades (capturas, demo, icono, acceso directo)
+electron/       desktop app (window, server startup, updates)
+server/         local server: API, media, FFmpeg, export, Claude Code, MCP tools
+  mcp.ts          tools Claude uses (each one calls the same API as the interface)
+  motion.ts       speed ramps, stabilization and tracking
+  series.ts       series: episodes and the instructions Claude builds them from
+  variants.ts     Claude's options (project copies to preview and choose from)
+  *_worker.py     local AI processes (transcription, segmentation, tracking)
+shared/         logic shared by the server, the interface and the renderer
+  ops.ts          pure operations on the project (EVERY edit goes through here)
+  types.ts        project data model
+  graphics.ts     animated infographics (models; drawn in src/remotion/Graphic.tsx)
+src/            interface (React)
+  remotion/       Remotion composition: what you see in the viewer and in the exported video
+  editor/         panels, timeline, inspector
+  i18n/           translation layer and dictionaries
+comunidad/      online library of styles (.estilo)
+scripts/        utilities (screenshots, demo, icon, shortcut, i18n)
 ```
 
-Algunas reglas del proyecto:
+Some project rules:
 
-- **Toda edición es una operación** de `shared/ops.ts`. La interfaz y Claude usan las mismas, así que todo se puede deshacer y se ve igual para los dos. Si añades una función nueva, crea su operación (o una ruta en el servidor) y, si tiene sentido, su herramienta MCP en `server/mcp.ts`.
-- **Lo que se ve en el visor debe salir igual al exportar.** Los efectos van en `src/remotion/` con CSS o filtros SVG, no solo en la interfaz.
-- **Local primero.** Nada de enviar videos a servicios externos sin que el usuario lo pida explícitamente.
-- **Las llaves nunca van en los proyectos ni en los `.estilo`**: solo en `~/.cadencia/conexiones.json`, y siempre enmascaradas en la interfaz.
-- **Los textos de la interfaz se escriben en español en el código** y se traducen solos (ver abajo). Usa un tono cercano y claro, sin tecnicismos innecesarios.
-- **Iconos:** de [lucide-react](https://lucide.dev); no se dibujan iconos a mano.
+- **Every edit is an operation** in `shared/ops.ts`. The interface and Claude use the same ones, so everything can be undone and looks the same to both. If you add a new feature, create its operation (or a server route) and, if it makes sense, its MCP tool in `server/mcp.ts`.
+- **What you see in the viewer must look the same in the export.** Effects go in `src/remotion/` using CSS or SVG filters, not only in the interface.
+- **Local first.** Never send videos to outside services unless the user explicitly asks for it.
+- **Keys never go into projects or `.estilo` files**: only into `~/.cadencia/conexiones.json`, and they're always masked in the interface.
+- **Interface texts are written in Spanish in the code** and get translated automatically (see below). Keep the tone friendly and clear, without unnecessary jargon.
+- **Icons** come from [lucide-react](https://lucide.dev); we don't draw custom icons.
+- Code comments and identifiers are mostly in Spanish; new code can use English or Spanish.
 
-## Traducir la interfaz
+## Translating the UI
 
-Cadencia está en inglés (por defecto), español y chino. Los textos se escriben en español directamente en el código, sin envolverlos en funciones: una capa de traducción (`src/i18n/index.ts`) cambia cada texto que aparece en pantalla por su traducción. Por eso:
+Cadencia is available in English (default), Spanish and Chinese. Texts are written in Spanish directly in the code, without wrapping them in functions: a translation layer (`src/i18n/index.ts`) swaps every text that appears on screen for its translation. That means:
 
-- **Si añades o cambias un texto**, ejecuta `npm run i18n` (actualiza `src/i18n/textos.json`) y añade su traducción en `src/i18n/en.json` y `src/i18n/zh.json`. `npm run i18n:check` te dice qué falta; las comprobaciones de GitHub fallan si falta algo.
-- **Textos con datos** (`` `${n} clips` ``) se traducen como patrones: la clave es `{0} clips` y la traducción puede reordenar los huecos.
-- **Lo que no debe traducirse** (nombres de proyectos, textos del video, la transcripción, mensajes de Claude) se marca con el atributo `data-no-i18n`.
-- **Para añadir un idioma**: crea `src/i18n/<código>.json` con todas las claves de `textos.json`, añádelo a `LANGS` y `DICTS` en `src/i18n/index.ts`, al texto de reglas de Claude en `server/claude.ts` (`LANG_RULE`) y a los textos de la ventana de escritorio en `electron/main.cjs` (`TXT`).
+- **If you add or change a text**, run `npm run i18n` (it updates `src/i18n/textos.json`) and add its translation to `src/i18n/en.json` and `src/i18n/zh.json`. `npm run i18n:check` tells you what's missing; the GitHub checks fail if anything is.
+- **Texts with data** (`` `${n} clips` ``) are translated as patterns: the key is `{0} clips` and the translation can reorder the placeholders.
+- **Anything that must not be translated** (project names, text in the video, the transcript, Claude's messages) is marked with the `data-no-i18n` attribute.
+- **To add a language**: create `src/i18n/<code>.json` with every key from `textos.json`, add it to `LANGS` and `DICTS` in `src/i18n/index.ts`, to Claude's language rules in `server/claude.ts` (`LANG_RULE`) and to the desktop window texts in `electron/main.cjs` (`TXT`).
 
-## Enviar un pull request
+## Sending a pull request
 
-1. Haz un fork y crea una rama con un nombre descriptivo (`arregla-recorte-audio`, `panel-transiciones`).
-2. Haz cambios pequeños y enfocados; un PR por tema.
-3. Comprueba que `npm run typecheck` queda limpio y prueba tu cambio en la app.
-4. Si cambias algo visible, añade una captura o un GIF al PR.
-5. Describe qué cambia y por qué; enlaza el issue si existe.
+1. Fork the repo and create a branch with a descriptive name (`fix-audio-trim`, `transitions-panel`).
+2. Keep changes small and focused; one PR per topic.
+3. Make sure `npm run typecheck` and `npm run i18n:check` are clean, and try your change in the app.
+4. If you change something visible, add a screenshot or GIF to the PR.
+5. Describe what changes and why; link the issue if there is one.
 
-Un mantenedor revisará el PR. Puede que pidamos ajustes, y no es nada personal: es para mantener el proyecto coherente.
+A maintainer will review the PR. We may ask for changes; it's nothing personal, it just keeps the project consistent.
 
-## Derechos sobre tu contribución
+## Rights to your contribution
 
-Cadencia se publica con la [Functional Source License 1.1](LICENSE.md). Al enviar una contribución (código, documentación, estilos o recursos) aceptas que:
+Cadencia is released under the [Functional Source License 1.1](LICENSE.md). By submitting a contribution (code, documentation, styles or assets) you agree that:
 
-1. Tienes derecho a aportarla, porque es obra tuya o tienes permiso para compartirla.
-2. Se publica con la misma licencia que el proyecto (FSL-1.1-ALv2, que pasa a Apache 2.0 a los dos años).
-3. Concedes a los mantenedores de Cadencia una licencia perpetua, mundial, gratuita e irrevocable para usar, modificar, sublicenciar y distribuir tu contribución bajo cualquier licencia, incluidas versiones comerciales de Cadencia.
+1. You have the right to contribute it, because it's your own work or you have permission to share it.
+2. It is released under the same license as the project (FSL-1.1-ALv2, which becomes Apache 2.0 after two years).
+3. You grant the Cadencia maintainers a perpetual, worldwide, royalty-free, irrevocable license to use, modify, sublicense and distribute your contribution under any license, including commercial versions of Cadencia.
 
-Esto permite que el proyecto siga siendo sostenible sin tener que pedir permiso contribución por contribución. Sigues siendo el autor de tu trabajo y puedes usarlo como quieras.
+This keeps the project sustainable without having to ask for permission contribution by contribution. You remain the author of your work and can use it however you like.
 
-## Código de conducta
+## Code of conduct
 
-Este proyecto sigue un [código de conducta](CODE_OF_CONDUCT.md). En resumen: respeto, paciencia y buena fe.
+This project follows a [code of conduct](CODE_OF_CONDUCT.md). In short: respect, patience and good faith.
