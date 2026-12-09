@@ -1,0 +1,19 @@
+name: Estilos de la comunidad
+
+on:
+  pull_request:
+    paths: ["comunidad/estilos/**"]
+  push:
+    branches: [main]
+    paths: ["comunidad/estilos/**"]
+
+jobs:
+  validar:
+    name: Validar archivos .estilo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes tsx@4 scripts/validar-estilos.ts

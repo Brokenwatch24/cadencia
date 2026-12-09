@@ -1,0 +1,67 @@
+{
+  "format": "cadencia.estilo",
+  "version": 1,
+  "id": "neonnocturno",
+  "name": "Neón nocturno",
+  "author": "Cadencia",
+  "description": "Ciudad de noche: subtítulos con brillo rosa, contraste alto y tonos fríos. Para vlogs nocturnos y música electrónica.",
+  "tags": [
+    "noche",
+    "música",
+    "vlog"
+  ],
+  "accent": "#ff4fd8",
+  "text": {
+    "title": {
+      "font": "Unbounded Variable",
+      "weight": 800,
+      "uppercase": true,
+      "color": "#ffffff",
+      "highlightColor": "#ff4fd8",
+      "strokeWidth": 0,
+      "shadow": 0.6,
+      "letterSpacing": -0.02,
+      "anim": "pop",
+      "glow": true
+    },
+    "caption": {
+      "font": "Unbounded Variable",
+      "weight": 700,
+      "uppercase": true,
+      "color": "#ffffff",
+      "highlightColor": "#ff4fd8",
+      "strokeWidth": 0,
+      "shadow": 0.7,
+      "size": 60,
+      "anim": "pop",
+      "glow": true
+    },
+    "lower": {
+      "font": "Space Grotesk Variable",
+      "weight": 600,
+      "color": "#ffffff",
+      "background": "#1a0f2e",
+      "boxOpacity": 0.9
+    }
+  },
+  "captions": {
+    "maxWords": 2,
+    "y": 0.72,
+    "karaoke": true
+  },
+  "color": {
+    "exposure": -2,
+    "contrast": 18,
+    "saturation": 12,
+    "temperature": -28
+  },
+  "transitions": {
+    "kind": "blur",
+    "dur": 8,
+    "every": "all"
+  },
+  "zoom": null,
+  "recipe": "Ritmo alto: cortes en los golpes de la música, quita silencios de más de 0,3 s. Subtítulos de 2 palabras con la palabra activa en rosa. Algún zoom rápido en los momentos fuertes.",
+  "createdAt": 1796774400000,
+  "publishedAt": 1796774400000
+}

@@ -1,0 +1,48 @@
+// Catálogo de fuentes incluidas (Google Fonts empaquetadas en local: funcionan sin internet y al exportar).
+// Las fuentes instaladas en el PC se listan aparte desde el servidor (/api/fonts/system).
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/inter/wght-italic.css';
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource-variable/montserrat/wght-italic.css';
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/archivo/wght.css';
+import '@fontsource-variable/archivo/wght-italic.css';
+import '@fontsource-variable/playfair-display/wght.css';
+import '@fontsource-variable/playfair-display/wght-italic.css';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/caveat';
+import '@fontsource-variable/outfit';
+import '@fontsource-variable/sora';
+import '@fontsource-variable/rubik/wght.css';
+import '@fontsource-variable/rubik/wght-italic.css';
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/syne';
+import '@fontsource-variable/dancing-script';
+import '@fontsource-variable/roboto-condensed/wght.css';
+import '@fontsource-variable/roboto-condensed/wght-italic.css';
+import '@fontsource-variable/league-spartan';
+import '@fontsource-variable/big-shoulders-display';
+import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource/poppins/300.css';
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
+import '@fontsource/poppins/800.css';
+import '@fontsource/poppins/900.css';
+import '@fontsource/poppins/400-italic.css';
+import '@fontsource/poppins/700-italic.css';
+import '@fontsource/bebas-neue';
+import '@fontsource/anton';
+import '@fontsource/archivo-black';
+import '@fontsource/dm-serif-display/400.css';
+import '@fontsource/dm-serif-display/400-italic.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/permanent-marker';
+import '@fontsource/lobster';
+import '@fontsource/bangers';
+
+export * from '../../shared/fonts';

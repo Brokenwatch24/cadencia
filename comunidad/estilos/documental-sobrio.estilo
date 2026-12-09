@@ -1,0 +1,65 @@
+{
+  "format": "cadencia.estilo",
+  "version": 1,
+  "id": "documentalsobrio",
+  "name": "Documental sobrio",
+  "author": "Cadencia",
+  "description": "Serif elegante, subtítulos discretos y color cálido y suave. Para entrevistas, historias y videos largos.",
+  "tags": [
+    "entrevista",
+    "documental",
+    "youtube"
+  ],
+  "accent": "#e9c48a",
+  "text": {
+    "title": {
+      "font": "Fraunces Variable",
+      "weight": 600,
+      "uppercase": false,
+      "color": "#fff8ee",
+      "highlightColor": "#e9c48a",
+      "strokeWidth": 0,
+      "shadow": 0.3,
+      "letterSpacing": -0.02,
+      "anim": "fade"
+    },
+    "caption": {
+      "font": "Inter Variable",
+      "weight": 500,
+      "uppercase": false,
+      "color": "#ffffff",
+      "highlightColor": "#e9c48a",
+      "strokeWidth": 0,
+      "shadow": 0.55,
+      "size": 48,
+      "anim": "none"
+    },
+    "lower": {
+      "font": "Fraunces Variable",
+      "weight": 600,
+      "color": "#1b1712",
+      "background": "#fff8ee",
+      "boxOpacity": 0.95
+    }
+  },
+  "captions": {
+    "maxWords": 7,
+    "y": 0.84,
+    "karaoke": false
+  },
+  "color": {
+    "exposure": 1,
+    "contrast": 4,
+    "saturation": -10,
+    "temperature": 14
+  },
+  "transitions": {
+    "kind": "crossfade",
+    "dur": 14,
+    "every": "all"
+  },
+  "zoom": null,
+  "recipe": "Montaje pausado: respeta las pausas naturales (solo quita silencios de más de 1 s). Rótulo con nombre y cargo la primera vez que habla cada persona. Sin efectos llamativos.",
+  "createdAt": 1796774400000,
+  "publishedAt": 1796774400000
+}

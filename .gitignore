@@ -1,0 +1,19 @@
+# dependencias y compilados
+node_modules/
+dist/
+.venv/
+*.tsbuildinfo
+
+# datos del usuario: proyectos, medios, modelos descargados, cachés
+workspace/
+
+# notas de diseño privadas
+design/
+prompt-diseno.md
+
+# sistema y registros
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*

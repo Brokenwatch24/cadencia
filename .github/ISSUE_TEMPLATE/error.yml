@@ -1,0 +1,38 @@
+name: 🐞 Reportar un error
+description: Algo no funciona como debería
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: Gracias por avisar. Cuanto más concreto, antes lo arreglamos. **No pegues llaves ni datos privados.**
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasó?
+      description: Qué hiciste, qué esperabas y qué ocurrió en su lugar.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Importo un video vertical de 30 s
+        2. Aplico la rampa «Héroe»
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Cadencia
+      placeholder: "0.2.0"
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema y tarjeta gráfica
+      placeholder: "Windows 11, NVIDIA RTX 3060"
+  - type: textarea
+    id: log
+    attributes:
+      label: Registro del servidor (opcional)
+      description: Las últimas líneas de `%APPDATA%\Cadencia\logs\servidor.log`
+      render: shell
