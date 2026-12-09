@@ -62,8 +62,17 @@ Algunas reglas del proyecto:
 - **Lo que se ve en el visor debe salir igual al exportar.** Los efectos van en `src/remotion/` con CSS o filtros SVG, no solo en la interfaz.
 - **Local primero.** Nada de enviar videos a servicios externos sin que el usuario lo pida explícitamente.
 - **Las llaves nunca van en los proyectos ni en los `.estilo`**: solo en `~/.cadencia/conexiones.json`, y siempre enmascaradas en la interfaz.
-- **La interfaz está en español** (por ahora). Usa un tono cercano y claro, sin tecnicismos innecesarios.
+- **Los textos de la interfaz se escriben en español en el código** y se traducen solos (ver abajo). Usa un tono cercano y claro, sin tecnicismos innecesarios.
 - **Iconos:** de [lucide-react](https://lucide.dev); no se dibujan iconos a mano.
+
+## Traducir la interfaz
+
+Cadencia está en inglés (por defecto), español y chino. Los textos se escriben en español directamente en el código, sin envolverlos en funciones: una capa de traducción (`src/i18n/index.ts`) cambia cada texto que aparece en pantalla por su traducción. Por eso:
+
+- **Si añades o cambias un texto**, ejecuta `npm run i18n` (actualiza `src/i18n/textos.json`) y añade su traducción en `src/i18n/en.json` y `src/i18n/zh.json`. `npm run i18n:check` te dice qué falta; las comprobaciones de GitHub fallan si falta algo.
+- **Textos con datos** (`` `${n} clips` ``) se traducen como patrones: la clave es `{0} clips` y la traducción puede reordenar los huecos.
+- **Lo que no debe traducirse** (nombres de proyectos, textos del video, la transcripción, mensajes de Claude) se marca con el atributo `data-no-i18n`.
+- **Para añadir un idioma**: crea `src/i18n/<código>.json` con todas las claves de `textos.json`, añádelo a `LANGS` y `DICTS` en `src/i18n/index.ts`, al texto de reglas de Claude en `server/claude.ts` (`LANG_RULE`) y a los textos de la ventana de escritorio en `electron/main.cjs` (`TXT`).
 
 ## Enviar un pull request
 

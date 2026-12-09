@@ -1,6 +1,6 @@
 {
   "name": "cadencia",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "Editor de video de escritorio que se maneja conversando con Claude Code: timeline real, subtítulos, color, rampas, seguimiento, multicámara y estilos de la comunidad.",
   "homepage": "https://github.com/Brokenwatch24/cadencia#readme",
@@ -38,6 +38,8 @@
     "setup:whisper": "python -m venv .venv && .venv\\Scripts\\python -m pip install --upgrade pip faster-whisper nvidia-cublas-cu12 \"nvidia-cudnn-cu12==9.*\"",
     "setup:fondo": "python -m venv .venv && .venv\\Scripts\\python -m pip install mediapipe && curl -sSfL --create-dirs -o workspace/models/selfie_segmenter.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite && curl -sSfL -o workspace/models/blaze_face_short_range.tflite https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite",
     "capturas": "electron scripts/capturas.cjs",
+    "i18n": "node scripts/i18n/extraer.mjs",
+    "i18n:check": "node scripts/i18n/extraer.mjs --check",
     "icono": ".venv\\Scripts\\python scripts/icono.py"
   },
   "dependencies": {

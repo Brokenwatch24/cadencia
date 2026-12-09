@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Clapperboard, Plus, RectangleHorizontal, RectangleVertical, Sparkles, Square, Trash2, AudioLines } from 'lucide-react';
 import type { Aspect, ProjectSummary } from '../../shared/types';
 import { api, toast } from '../state';
+import { locale, tr } from '../i18n';
+import { LangPicker } from '../ui/LangPicker';
 
 export const ASPECT_ICON: Record<Aspect, typeof Square> = {
   '9:16': RectangleVertical,
@@ -47,6 +49,7 @@ export function Home() {
             <AudioLines size={14} />
             {status?.whisper ? 'Transcripción lista' : 'Sin transcripción local'}
           </span>
+          <LangPicker />
         </header>
 
         <h1 className="display" style={{ font: '800 44px/1 var(--display)', margin: '0 0 8px', letterSpacing: '-0.035em' }}>
@@ -111,9 +114,9 @@ export function Home() {
                 </div>
                 <div style={{ padding: '10px 12px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+                    <div data-no-i18n style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
                     <div className="dim" style={{ fontSize: 12 }}>
-                      {p.clips} clips · {new Date(p.updatedAt).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}
+                      {p.clips} clips · {new Date(p.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}
                     </div>
                   </div>
                   <button
@@ -138,7 +141,7 @@ export function Home() {
 
 function confirmDelete(name: string) {
   // confirmación nativa: borrar un proyecto no se puede deshacer (los archivos originales no se tocan)
-  return window.confirm(`¿Borrar «${name}»? Se eliminan el proyecto y sus proxies. Tus archivos originales no se tocan.`);
+  return window.confirm(tr(`¿Borrar «${name}»? Se eliminan el proyecto y sus proxies. Tus archivos originales no se tocan.`));
 }
 
 export function fmtDur(sec: number) {

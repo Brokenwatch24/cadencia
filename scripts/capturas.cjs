@@ -15,7 +15,9 @@ const PORT = 4797;
 const API = `http://127.0.0.1:${PORT}`;
 const HOME = path.join(os.tmpdir(), 'cadencia-demo');
 const MEDIA = path.join(HOME, 'medios');
-const OUT = path.join(ROOT, 'docs', 'capturas');
+// --idioma=en|es|zh: idioma de la interfaz (por defecto inglés); --salida=carpeta para guardarlas en otro sitio
+const LANG = process.argv.find((a) => a.startsWith('--idioma='))?.slice(9) || 'en';
+const OUT = path.resolve(process.argv.find((a) => a.startsWith('--salida='))?.slice(9) || path.join(ROOT, 'docs', 'capturas'));
 const CLAUDE = process.argv.includes('--claude');
 // --solo=estilos rehace solo las capturas cuyo nombre empieza así
 const ONLY = process.argv.find((a) => a.startsWith('--solo='))?.slice(7);
@@ -69,6 +71,9 @@ app.whenReady().then(async () => {
     const clipId = (where) => js(`(() => { const p = window.__cadencia.useEditor.getState().project; ${where} })()`);
 
     await win.loadURL(`${API}/#/`);
+    await js(`localStorage.setItem('cadencia.lang', ${JSON.stringify(LANG)})`);
+    win.webContents.reload();
+    await new Promise((r) => win.webContents.once('did-finish-load', r));
     await shot('inicio.png', 2500);
 
     await win.loadURL(`${API}/#/p/${id}`);

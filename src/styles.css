@@ -359,3 +359,8 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px;
 .sticker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .sticker { height: 34px; border-radius: 8px; border: 1px solid transparent; background: var(--surface); font-size: 19px; cursor: pointer; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
 .sticker:hover { border-color: var(--line-2); transform: scale(1.06); }
+
+/* selector de idioma */
+.lang-picker { cursor: pointer; padding-right: 8px; }
+.lang-picker select { background: transparent; border: 0; color: inherit; font: inherit; outline: none; cursor: pointer; padding: 0 2px; }
+.lang-picker select option { background: var(--panel); color: var(--text); }

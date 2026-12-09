@@ -29,6 +29,14 @@ import { EffectsPanel } from './EffectsPanel';
 import { ColorPanel } from './ColorPanel';
 import { MotionPanel } from './MotionPanel';
 import { STICKER_GROUPS, STICKER_LOOPS, STICKER_TEXT, TEMPLATES } from '../../shared/templates';
+import { locale, tr } from '../i18n';
+
+/** Los textos de ejemplo (plantillas, títulos) se insertan en el idioma de la interfaz. */
+const localText = (t: Partial<TextProps>): Partial<TextProps> => ({
+  ...t,
+  ...(t.content ? { content: tr(t.content) } : {}),
+  ...(t.highlight ? { highlight: t.highlight.map((w) => tr(w)) } : {}),
+});
 import { fontStack } from '../remotion/fonts';
 
 export function LeftPanel() {
@@ -161,7 +169,7 @@ function MediaRow({ m }: { m: MediaItem }) {
     >
       <div className="media-thumb">{m.thumbs ? <img src={`${m.thumbs.url}/001.jpg`} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icon size={16} />}</div>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>
+        <div data-no-i18n style={{ fontWeight: 600, fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>
         <div className="mono dim" style={{ fontSize: 11, display: 'flex', gap: 6, alignItems: 'center' }}>
           {m.status === 'processing' ? (
             <>
@@ -177,12 +185,12 @@ function MediaRow({ m }: { m: MediaItem }) {
               {m.kind === 'video' && <span>{m.height}p</span>}
               {m.transcriptStatus === 'processing' && (
                 <span title="Transcribiendo" style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
-                  <Loader2 size={10} className="spin" /> texto
+                  <Loader2 size={10} className="spin" /> transcribiendo
                 </span>
               )}
               {m.transcriptStatus === 'ready' && (
                 <span title="Transcripción lista" style={{ display: 'flex', gap: 3, alignItems: 'center', color: 'var(--green)' }}>
-                  <Check size={10} /> texto
+                  <Check size={10} /> transcrito
                 </span>
               )}
             </>
@@ -278,7 +286,7 @@ function TranscriptPanel() {
           </div>
         )}
         {lines.map((line, li) => (
-          <div key={li} className="tr-line">
+          <div key={li} className="tr-line" data-no-i18n>
             <span className="mono dim" style={{ fontSize: 11, paddingTop: 2, cursor: 'pointer' }} onClick={() => seek(line[0].s * fps)}>
               {fmtTime(Math.round(line[0].s * fps), fps)}
             </span>
@@ -343,7 +351,7 @@ function TextPanel() {
             key={p.name}
             className="media-item"
             style={{ width: '100%', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
-            onClick={() => apply({ op: 'addText', start: get().playhead, dur: Math.round(p.dur * fps), text: p.text })}
+            onClick={() => apply({ op: 'addText', start: get().playhead, dur: Math.round(p.dur * fps), text: localText(p.text) })}
           >
             <div className="media-thumb" style={{ background: 'var(--surface)' }}>
               <p.Icon size={16} />
@@ -382,7 +390,7 @@ function TemplatesAndStickers() {
             key={t.id}
             className="tpl-card"
             title={t.desc}
-            onClick={() => apply({ op: 'addTemplate', start: get().playhead, name: `Plantilla ${t.n}`, items: t.items.map((it) => ({ at: Math.round(it.at * k), dur: Math.round(it.dur * k), text: it.text })) })}
+            onClick={() => apply({ op: 'addTemplate', start: get().playhead, name: `Plantilla ${t.n}`, items: t.items.map((it) => ({ at: Math.round(it.at * k), dur: Math.round(it.dur * k), text: localText(it.text) })) })}
           >
             <span
               className="tpl-sample"
@@ -473,7 +481,7 @@ function HistoryPanel() {
               <span className="dot" style={{ background: e.author === 'claude' ? 'var(--violet)' : 'var(--coral)' }} />
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.label}</span>
               <span className="mono dim" style={{ fontSize: 10.5 }}>
-                {new Date(e.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+                {new Date(e.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
               </span>
             </button>
           ))}

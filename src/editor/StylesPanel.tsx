@@ -202,7 +202,7 @@ function StyleCard({ st, thumbs, active, open, onToggle, onDeleted }: { st: Edit
           <b style={{ fontSize: 13.5 }}>{st.name}</b>
           {active && <span className="chip coral" style={{ height: 18, fontSize: 10 }}>activo</span>}
           <span style={{ flex: 1 }} />
-          <span className="dim" style={{ fontSize: 11 }}>{st.source === 'builtin' || st.builtIn ? 'incluido' : st.source === 'community' || st.source === 'online' ? `de ${st.author ?? 'alguien'}` : 'tuyo'}</span>
+          <span className="dim" style={{ fontSize: 11 }}>{st.source === 'builtin' || st.builtIn ? 'incluido' : st.source === 'community' || st.source === 'online' ? st.author ? `por ${st.author}` : 'de la comunidad' : 'tuyo'}</span>
         </div>
         {st.description && <div className="dim" style={{ fontSize: 12, marginTop: 4, lineHeight: 1.4 }}>{st.description}</div>}
 

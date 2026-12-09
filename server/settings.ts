@@ -12,6 +12,8 @@ export interface Settings {
   communityRepo?: string;
   /** versión que el usuario pidió no volver a ofrecer al actualizar */
   skipVersion?: string;
+  /** idioma de la interfaz; Claude responde y escribe los textos en este idioma */
+  lang?: 'en' | 'es' | 'zh';
 }
 
 const FILE = path.join(os.homedir(), '.cadencia', 'ajustes.json');

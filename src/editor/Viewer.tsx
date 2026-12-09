@@ -71,7 +71,7 @@ export function Viewer() {
   return (
     <section className="area-view panel">
       <div className="viewer-stage" ref={stage}>
-        <div className="viewer-canvas" style={size}>
+        <div className="viewer-canvas" style={size} data-no-i18n>
           <Player
             key={project.aspect}
             ref={ref}

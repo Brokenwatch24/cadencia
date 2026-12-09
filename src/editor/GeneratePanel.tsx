@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { KeyRound, Loader2, Mic, Music, Play, Sparkles, Trash2, Volume2, Zap } from 'lucide-react';
 import { projectDuration } from '../../shared/ops';
 import { api, toast, useEditor } from '../state';
+import { locale } from '../i18n';
 
 interface Conn {
   provider: string;
@@ -68,7 +69,7 @@ export function GeneratePanel() {
               <div style={{ fontSize: 12.5, fontWeight: 600 }}>ElevenLabs</div>
               <div className="mono dim" style={{ fontSize: 11 }}>
                 {conn.masked}
-                {credits ? ` · ${Math.max(0, credits.limit - credits.used).toLocaleString('es')} créditos` : ''}
+                {credits ? ` · ${Math.max(0, credits.limit - credits.used).toLocaleString(locale())} créditos` : ''}
               </div>
             </div>
             <button className="btn sm ghost" onClick={() => setEditing(true)}>
@@ -280,8 +281,7 @@ function Generator({ onCredits }: { onCredits: () => void }) {
         {busy ? 'Generando…' : `Generar en ${fmtSec(at / fps)}`}
       </button>
       <div className="dim" style={{ fontSize: 11.5, marginTop: 6, lineHeight: 1.45 }}>
-        Se coloca en {range ? 'el inicio del rango marcado' : 'el cabezal'}, en una pista {kind === 'voice' ? '«Voz»' : kind === 'music' ? '«Música»' : '«SFX»'} libre. Gasta créditos de tu
-        cuenta de ElevenLabs.
+        {`Se coloca en ${range ? 'el inicio del rango marcado' : 'el cabezal'}, en una pista «${kind === 'voice' ? 'Voz' : kind === 'music' ? 'Música' : 'SFX'}» libre. Gasta créditos de tu cuenta de ElevenLabs.`}
       </div>
 
       {recent.length > 0 && (

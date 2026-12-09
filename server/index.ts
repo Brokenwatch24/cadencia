@@ -316,6 +316,7 @@ app.put('/api/settings', (req, res) => {
       ...(dir !== undefined ? { communityDir: dir } : {}),
       ...(req.body.author !== undefined ? { author: String(req.body.author) } : {}),
       ...(repo !== undefined ? { communityRepo: repo ? String(repo) : undefined } : {}),
+      ...(['en', 'es', 'zh'].includes(req.body.lang) ? { lang: req.body.lang } : {}),
     }),
     repo: repoOf(),
   });

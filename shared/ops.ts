@@ -475,7 +475,8 @@ export function applyOp(p: Project, o: Op, ctx: OpContext): string {
           for (const c of p.clips) if (c.trackId === d.trackId && c.start >= clipEnd(d)) c.start -= d.dur;
         }
       }
-      return `${o.ripple ? 'Borrar y cerrar' : 'Borrar'} ${del.length} clip${del.length === 1 ? '' : 's'}`;
+      const what = del.length === 1 ? '1 clip' : `${del.length} clips`;
+      return o.ripple ? `Borrar y cerrar ${what}` : `Borrar ${what}`;
     }
 
     case 'deleteRanges': {
@@ -495,7 +496,8 @@ export function applyOp(p: Project, o: Op, ctx: OpContext): string {
         for (const c of p.clips) if (affects(c) && c.start === s) markAuthor(c, author, runId);
         total += e - s;
       }
-      return `Quitar ${ranges.length} tramo${ranges.length === 1 ? '' : 's'} (${(total / p.fps).toFixed(1)} s)`;
+      const secs = (total / p.fps).toFixed(1);
+      return ranges.length === 1 ? `Quitar 1 tramo (${secs} s)` : `Quitar ${ranges.length} tramos (${secs} s)`;
     }
 
     case 'setSpeed': {

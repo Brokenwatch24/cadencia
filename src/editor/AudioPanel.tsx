@@ -107,7 +107,7 @@ export function AudioPanel() {
                 onClick={() =>
                   act('duck', async () => {
                     const r = await api.post(`/api/projects/${pid}/audio/duck`, { amount: duck });
-                    toast(`Música ajustada en ${r.clips} clip${r.clips === 1 ? '' : 's'}`);
+                    toast(r.clips === 1 ? 'Música ajustada en 1 clip' : `Música ajustada en ${r.clips} clips`);
                   })
                 }
               >

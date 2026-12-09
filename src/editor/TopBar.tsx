@@ -4,6 +4,7 @@ import type { Aspect } from '../../shared/types';
 import { ASPECT_ICON } from '../screens/Home';
 import { apply, redo, undo, useEditor } from '../state';
 import { ExportDialog } from './ExportDialog';
+import { LangPicker } from '../ui/LangPicker';
 
 export function TopBar() {
   const project = useEditor((s) => s.project)!;
@@ -35,7 +36,7 @@ export function TopBar() {
           onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && (e.target as HTMLInputElement).blur()}
         />
       ) : (
-        <span className="project-name" onDoubleClick={() => setEditing(true)} title="Doble clic para renombrar">
+        <span className="project-name" data-no-i18n onDoubleClick={() => setEditing(true)} title="Doble clic para renombrar">
           {project.name}
         </span>
       )}
@@ -66,6 +67,7 @@ export function TopBar() {
         <span className={`dot ${status?.claude ? '' : 'off'}`} style={running ? { background: 'var(--violet)' } : undefined} />
         {status?.claude ? (running ? 'Claude trabajando…' : `Claude Code conectado · ${status.claude}`) : 'Claude Code no encontrado'}
       </span>
+      <LangPicker compact />
       <button className="btn primary" onClick={() => setExporting(true)}>
         <Download size={15} /> {rendering ? `Exportando ${Math.round(rendering.progress * 100)} %` : 'Exportar'}
       </button>

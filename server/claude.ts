@@ -9,6 +9,7 @@ import type { ClaudeRun, ClaudeStep } from '../shared/types';
 import { API_BASE, ROOT, projectDir } from './config';
 import { store } from './store';
 import { listStyles } from './styles';
+import { getSettings } from './settings';
 
 const pexec = promisify(execFile);
 const CLAUDE_BIN = process.env.CADENCIA_CLAUDE_BIN ?? 'claude';
@@ -32,8 +33,16 @@ Reglas:
 - Si el mensaje trae un RANGO seleccionado, limita tus cambios a ese rango salvo que te pidan otra cosa.
 - No pidas confirmación: el usuario ve cada cambio en vivo y puede deshacerlo todo con un clic.
 - Cortes limpios: no cortes palabras a la mitad; deja ~0,1 s de aire antes y después de la voz.
-- Títulos y textos: cortos, en español, con la palabra clave resaltada (highlight).
-- Al terminar responde en 1 a 3 frases, en español y sin markdown, qué cambiaste y dónde (con tiempos mm:ss).`;
+- Títulos y textos: cortos, en el idioma del video, con la palabra clave resaltada (highlight).
+- Al terminar responde en 1 a 3 frases, sin markdown, qué cambiaste y dónde (con tiempos mm:ss).`;
+
+const LANG_RULE: Record<string, string> = {
+  en: '- Reply to the user in English. Write titles and captions in the language spoken in the video (English if there is no speech).',
+  es: '- Responde al usuario en español. Escribe títulos y textos en el idioma que se habla en el video (español si no hay voz).',
+  zh: '- 用简体中文回复用户。标题和字幕使用视频中所说的语言（没有人声时用简体中文）。',
+};
+/** reglas + el idioma elegido en la interfaz */
+const systemPrompt = () => `${SYSTEM}\n${LANG_RULE[getSettings().lang ?? 'en'] ?? LANG_RULE.en}`;
 
 const TOOL_LABEL: Record<string, (i: any) => string> = {
   get_project: () => 'Leyendo el proyecto',
@@ -157,7 +166,7 @@ export async function startRun(pid: string, text: string, range?: { start: numbe
     '--strict-mcp-config',
     '--tools', '',
     '--allowedTools', 'mcp__cadencia',
-    '--append-system-prompt', SYSTEM,
+    '--append-system-prompt', systemPrompt(),
     '--setting-sources', 'project',
   ];
   if (state.sessionId) args.push('--resume', state.sessionId);

@@ -142,13 +142,13 @@ function Message({ m, run, fps, pid }: { m: ClaudeMessage; run?: ClaudeRun; fps:
             {fmtTime(m.range.start, fps)} – {fmtTime(m.range.end, fps)}
           </span>
         )}
-        <div className="bubble">{m.text}</div>
+        <div className="bubble" data-no-i18n>{m.text}</div>
       </div>
     );
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {run && (run.status === 'running' || run.steps.length > 0) && <Steps run={run} pid={pid} />}
-      {m.text && <div className="msg-ai">{m.text}</div>}
+      {m.text && <div className="msg-ai" data-no-i18n>{m.text}</div>}
       {run && run.status !== 'running' && run.changes > 0 && <Result run={run} pid={pid} />}
       {run?.status === 'error' && run.error && !m.text.includes(run.error) && (
         <div className="card" style={{ borderColor: 'rgba(242,118,106,.5)', fontSize: 12 }}>
@@ -212,7 +212,7 @@ function Result({ run, pid }: { run: ClaudeRun; pid: string }) {
   return (
     <div className="card violet">
       <div style={{ fontWeight: 600, marginBottom: 2 }}>
-        {run.changes} cambio{run.changes === 1 ? '' : 's'} de Claude
+        {run.changes === 1 ? '1 cambio de Claude' : `${run.changes} cambios de Claude`}
       </div>
       <div className="dim" style={{ fontSize: 11.5, marginBottom: 8 }}>Marcados en violeta en el timeline. Revísalos en el visor.</div>
       <div style={{ display: 'flex', gap: 6 }}>

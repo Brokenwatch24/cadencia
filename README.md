@@ -30,6 +30,8 @@ Cadencia es un editor de video que está entre CapCut y DaVinci Resolve, con una
 - **Un editor completo.** Cortes, recortes, keyframes, transiciones, máscaras, LUTs, rampas, multicámara… No es solo un chat.
 - **Estilos compartibles.** Guarda el «look» de un video (tipografía, subtítulos, color, transiciones, zooms) como un archivo `.estilo` y compártelo con la comunidad.
 
+- **En tu idioma.** La interfaz está en inglés (por defecto), español y chino; se cambia con el selector de la barra superior. Claude te responde en el idioma que elijas.
+
 > Proyecto joven y en desarrollo activo. Por ahora funciona en **Windows**; macOS y Linux están en la [hoja de ruta](#hoja-de-ruta).
 
 ## Qué puedes hacer
@@ -144,7 +146,8 @@ La guía para desarrolladores está en [CONTRIBUTING.md](CONTRIBUTING.md).
 - [ ] Proxies automáticos para proyectos largos en 4K
 - [ ] Seguimiento de objetos (no solo personas)
 - [ ] Galería web de estilos con vista previa
-- [ ] Traducción de la interfaz al inglés
+- [x] Interfaz en inglés, español y chino
+- [ ] Más idiomas (portugués, francés…): [cómo traducir](CONTRIBUTING.md#traducir-la-interfaz)
 
 ¿Quieres ayudar con alguna? Mira los [issues abiertos](https://github.com/Brokenwatch24/cadencia/issues).
 
@@ -174,4 +177,4 @@ Cadencia es un proyecto independiente. No está afiliado a Anthropic ni a ningun
 - **Install (Windows):** Node.js 20+, Git, FFmpeg and Claude Code, then `git clone`, `npm install`, `npm run app`. See [Instalación](#instalación).
 - **Updates:** the app checks GitHub Releases on launch and updates itself.
 - **License:** [FSL-1.1-ALv2](LICENSE.md). It is free to use, including for commercial video work. You can't use it to build a competing product, and each version becomes Apache 2.0 after two years.
-- The UI is in Spanish for now; an English translation is on the roadmap and contributions are welcome.
+- **Languages:** the UI is in English by default, with Spanish and Simplified Chinese available from the language picker in the top bar. Claude replies in the language you pick. Want to add another language? See [Traducir la interfaz](CONTRIBUTING.md#traducir-la-interfaz).

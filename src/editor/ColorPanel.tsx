@@ -12,7 +12,7 @@ type CurveKey = 'm' | 'r' | 'g' | 'b';
 
 const WHEELS: { k: WheelKey; n: string }[] = [
   { k: 'lift', n: 'Sombras' },
-  { k: 'gamma', n: 'Medios' },
+  { k: 'gamma', n: 'Tonos medios' },
   { k: 'gain', n: 'Luces' },
 ];
 
