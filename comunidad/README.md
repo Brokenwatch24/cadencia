@@ -26,7 +26,7 @@ Un estilo **no incluye** videos, audios, imágenes, rutas de tu PC ni llaves. La
 
 ### A mano
 
-Sube tu `.estilo` a `comunidad/estilos/` con un pull request. Debe cumplir esto:
+Sube tu `.estilo` a `comunidad/estilos/` con un pull request (no hace falta tocar `indice.json`: se actualiza solo al aprobarse). Debe cumplir esto:
 
 - Nombre del archivo en minúsculas, sin espacios ni tildes: `mi-estilo-ab12.estilo`.
 - `"format": "cadencia.estilo"`, un `id` único, un `name` (máx. 60 caracteres) y un `accent` en formato `#rrggbb`.

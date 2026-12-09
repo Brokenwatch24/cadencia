@@ -257,27 +257,43 @@ function newer(a, b) {
   return false;
 }
 
-function latestRelease() {
+/** Petición HTTPS sencilla: { status, headers, body } o null si falla. */
+function httpsGet(url, method = 'GET', headers = {}) {
   return new Promise((resolve) => {
-    if (!REPO) return resolve(null);
     const https = require('node:https');
-    const req = https.get(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { 'User-Agent': 'Cadencia-editor', Accept: 'application/vnd.github+json' }, timeout: 10_000 }, (res) => {
+    const req = https.request(url, { method, headers: { 'User-Agent': 'Cadencia-editor', ...headers }, timeout: 10_000 }, (res) => {
       let body = '';
       res.on('data', (d) => (body += d));
-      res.on('end', () => {
-        try {
-          resolve(res.statusCode === 200 ? JSON.parse(body) : null);
-        } catch {
-          resolve(null);
-        }
-      });
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
     });
     req.on('error', () => resolve(null));
     req.on('timeout', () => {
       req.destroy();
       resolve(null);
     });
+    req.end();
   });
+}
+
+/**
+ * Última release publicada. La versión sale de la página web (github.com/…/releases/latest redirige a la
+ * etiqueta), que no cuenta para el límite de 60 consultas/hora de la API; las notas, de la API si se puede.
+ */
+async function latestRelease() {
+  if (!REPO) return null;
+  const head = await httpsGet(`https://github.com/${REPO}/releases/latest`, 'HEAD');
+  const loc = head && head.headers.location;
+  const m = loc && /\/releases\/tag\/([^/?#]+)/.exec(loc);
+  if (!m) return null;
+  const tag = decodeURIComponent(m[1]);
+  const rel = { tag_name: tag, html_url: `https://github.com/${REPO}/releases/tag/${encodeURIComponent(tag)}`, body: '' };
+  const api = await httpsGet(`https://api.github.com/repos/${REPO}/releases/tags/${encodeURIComponent(tag)}`, 'GET', { Accept: 'application/vnd.github+json' });
+  if (api && api.status === 200) {
+    try {
+      rel.body = JSON.parse(api.body).body || '';
+    } catch {}
+  }
+  return rel;
 }
 
 function sh(cmd, args) {

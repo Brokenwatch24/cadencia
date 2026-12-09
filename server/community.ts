@@ -1,5 +1,6 @@
 // Biblioteca comunitaria EN LÍNEA: los estilos viven en la carpeta `comunidad/estilos` del repositorio
-// de GitHub de Cadencia. Leer es anónimo (API pública de GitHub + archivos «raw»); publicar abre GitHub
+// de GitHub de Cadencia. Leer es anónimo: la app baja `comunidad/indice.json` (lo regenera GitHub Actions)
+// y los archivos desde raw.githubusercontent.com, sin la API de GitHub (60 consultas/hora). Publicar abre GitHub
 // en el navegador con el archivo ya escrito, y GitHub crea solo el fork y la propuesta (pull request).
 // Así nadie tiene que darle a Cadencia ninguna llave ni contraseña.
 import fs from 'node:fs';
@@ -13,7 +14,8 @@ const FOLDER = 'comunidad/estilos';
 const BRANCH = 'main';
 const CACHE = path.join(WORKSPACE, 'cache', 'comunidad-en-linea.json');
 const TTL = 10 * 60_000;
-const HEADERS = { 'User-Agent': 'Cadencia-editor', Accept: 'application/vnd.github+json' };
+const HEADERS = { 'User-Agent': 'Cadencia-editor' };
+const raw = (repo: string, file: string) => `https://raw.githubusercontent.com/${repo}/${BRANCH}/${file}`;
 
 export const repoOf = () => (getSettings().communityRepo || DEFAULT_REPO).replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
 
@@ -63,13 +65,14 @@ export async function refreshOnline(force = false): Promise<{ count: number; rep
   const job = (async () => {
     const prev = c && c.repo === repo ? c.files : {};
     try {
-      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${FOLDER}?ref=${BRANCH}`, { headers: HEADERS, signal: AbortSignal.timeout(15_000) });
+      const r = await fetch(raw(repo, 'comunidad/indice.json'), { headers: HEADERS, signal: AbortSignal.timeout(15_000) });
       if (r.status === 404) throw new Error(`No encuentro la biblioteca en github.com/${repo}`);
-      if (r.status === 403 || r.status === 429) throw new Error('GitHub pide esperar un poco (límite de consultas): se muestra la última lista descargada');
-      if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
-      const list = (await r.json()) as { name: string; sha: string; download_url: string; html_url: string; type: string }[];
+      if (!r.ok) throw new Error(`GitHub respondió ${r.status}: se muestra la última lista descargada`);
+      const index = (await r.json()) as { estilos?: { file: string; sha: string }[] };
       const files: Cache['files'] = {};
-      const todo = list.filter((f) => f.type === 'file' && f.name.endsWith('.estilo'));
+      const todo = (index.estilos ?? [])
+        .filter((f) => /^[\w.-]+\.estilo$/.test(f.file))
+        .map((f) => ({ name: f.file, sha: f.sha, download_url: raw(repo, `${FOLDER}/${f.file}`), html_url: `https://github.com/${repo}/blob/${BRANCH}/${FOLDER}/${f.file}` }));
       // descarga en paralelo (de 6 en 6) solo los que cambiaron
       for (let i = 0; i < todo.length; i += 6) {
         await Promise.all(

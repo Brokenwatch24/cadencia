@@ -6,14 +6,34 @@ on:
   push:
     branches: [main]
     paths: ["comunidad/estilos/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   validar:
-    name: Validar archivos .estilo
+    name: Validar estilos y actualizar el índice
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npx --yes tsx@4 scripts/validar-estilos.ts
+      # en las propuestas solo se valida; al entrar en main se regenera comunidad/indice.json (lo que lee la app)
+      - name: Validar
+        if: github.event_name == 'pull_request'
+        run: npx --yes tsx@4 scripts/validar-estilos.ts
+      - name: Validar y regenerar el índice
+        if: github.event_name != 'pull_request'
+        run: npx --yes tsx@4 scripts/validar-estilos.ts --indice
+      - name: Guardar el índice
+        if: github.event_name != 'pull_request'
+        run: |
+          if ! git diff --quiet -- comunidad/indice.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add comunidad/indice.json
+            git commit -m "Actualizar índice de estilos de la comunidad"
+            git push
+          fi

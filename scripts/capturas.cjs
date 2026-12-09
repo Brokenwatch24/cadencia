@@ -2,7 +2,8 @@
 // Genera material de demo propio (nada de videos de nadie), monta un proyecto por la API en un
 // espacio de trabajo aparte y fotografía la interfaz con Electron.
 //
-// Uso:  npm run capturas            (añade -- --claude para incluir una petición real a Claude)
+// Uso:  npm run capturas            (añade -- --claude para incluir una petición real a Claude,
+//                                    o -- --solo=estilos para rehacer solo algunas)
 const { app, BrowserWindow } = require('electron');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -16,6 +17,8 @@ const HOME = path.join(os.tmpdir(), 'cadencia-demo');
 const MEDIA = path.join(HOME, 'medios');
 const OUT = path.join(ROOT, 'docs', 'capturas');
 const CLAUDE = process.argv.includes('--claude');
+// --solo=estilos rehace solo las capturas cuyo nombre empieza así
+const ONLY = process.argv.find((a) => a.startsWith('--solo='))?.slice(7);
 const W = 1600;
 const H = 1000;
 
@@ -55,6 +58,7 @@ app.whenReady().then(async () => {
     const js = (code) => win.webContents.executeJavaScript(code);
     const shot = async (name, wait = 1500) => {
       await sleep(wait);
+      if (ONLY && !name.startsWith(ONLY)) return;
       const img = await win.webContents.capturePage();
       fs.writeFileSync(path.join(OUT, name), img.toPNG());
       console.log('  ✓', name);

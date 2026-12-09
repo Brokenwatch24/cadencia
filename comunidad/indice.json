@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "estilos": [
+    {
+      "file": "documental-sobrio.estilo",
+      "sha": "9397dedfe19211de",
+      "id": "documentalsobrio",
+      "name": "Documental sobrio",
+      "author": "Cadencia",
+      "publishedAt": 1796774400000
+    },
+    {
+      "file": "neon-nocturno.estilo",
+      "sha": "b8ce34c3971fde23",
+      "id": "neonnocturno",
+      "name": "Neón nocturno",
+      "author": "Cadencia",
+      "publishedAt": 1796774400000
+    }
+  ]
+}
