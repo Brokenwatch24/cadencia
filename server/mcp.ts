@@ -12,6 +12,7 @@ import { captionChunks, styleOps, styleParts, type EditStyle } from '../shared/s
 import { DEFAULT_CHROMA, GRADE_PRESETS } from '../shared/grade';
 import { RAMP_PRESETS } from '../shared/ramp';
 import { STICKER_LOOPS, STICKER_TEXT, TEMPLATES } from '../shared/templates';
+import { GRAPHIC_PRESETS } from '../shared/graphics';
 
 const API = process.env.CADENCIA_API ?? 'http://127.0.0.1:4717';
 const PID = process.env.CADENCIA_PROJECT!;
@@ -62,6 +63,10 @@ function describe(p: Project) {
       const kf = Object.keys(c.keyframes);
       if (kf.length) parts.push(`animado: ${kf.join(', ')}`);
       if (c.kind === 'text') parts.push(`anim ${c.text?.anim}${c.text?.font ? ` · fuente ${c.text.font}` : ''}`);
+      if (c.text?.graphic) {
+        const { kind, ...data } = c.text.graphic;
+        parts.push(`infografía ${kind} ${JSON.stringify(data)}`);
+      }
       if (c.transitionIn) parts.push(`transición de entrada ${c.transitionIn.kind} ${s(c.transitionIn.dur, fps)} s`);
       if (c.gain) parts.push(`ganancia ${c.gain > 0 ? '+' : ''}${c.gain} dB`);
       if (c.fx) {
@@ -421,6 +426,73 @@ server.registerTool(
     Object.assign(t, styleFields(a));
     await ops([{ op: 'updateClips', ids: [a.clip_id], patch: { text: t } }]);
     return done('Texto editado.');
+  },
+);
+
+const GRAPHIC_INPUT = {
+  text: z.string().optional().describe('texto principal: etiqueta del contador/progreso, la frase de la cita, la línea de la tarjeta (vacío en barras, lista, comparación y fondo)'),
+  title: z.string().optional().describe('encabezado (barras, lista, tarjeta, comparación) o autor de la cita'),
+  value: z.number().optional().describe('contador: valor final; progreso: porcentaje 0–100'),
+  from: z.number().optional().describe('contador: valor inicial (0 por defecto)'),
+  prefix: z.string().optional().describe('antes del número, p. ej. «$»'),
+  suffix: z.string().optional().describe('después del número, p. ej. «%», « h», «+»'),
+  decimals: z.number().optional(),
+  items: z
+    .array(z.object({ label: z.string(), value: z.number().optional(), icon: z.string().optional() }))
+    .optional()
+    .describe('barras: etiqueta + valor; lista: puntos (icon opcional en vez del número); comparación: exactamente 2 lados (label, value, icon)'),
+  icon: z.string().optional().describe('tarjeta: icono de lucide.dev en PascalCase (Rocket, Zap, Clock, TrendingUp, Users, DollarSign, Lightbulb, Target, Trophy, Heart, Star, Check, MapPin, Globe…)'),
+  accent: z.string().optional().describe('color de acento (#rrggbb); por defecto el de resaltado'),
+  pattern: z.enum(['gradient', 'blobs', 'grid', 'dots', 'rays']).optional().describe('fondo: dibujo animado'),
+  color2: z.string().optional().describe('fondo: segundo color'),
+  speed: z.number().optional().describe('segundos que dura la animación de entrada (1.2 por defecto)'),
+};
+
+/** Campos de infografía que vienen en los argumentos */
+function graphicFields(a: any) {
+  const g: any = {};
+  for (const k of ['title', 'value', 'from', 'prefix', 'suffix', 'decimals', 'items', 'icon', 'accent', 'pattern', 'color2', 'speed']) if (a[k] !== undefined) g[k] = a[k];
+  return g;
+}
+
+server.registerTool(
+  'add_graphic',
+  {
+    description:
+      'Agrega una infografía animada: counter (número que sube), bars (barras comparando valores), list (puntos que aparecen uno a uno), progress (anillo con %), quote (cita con autor), card (icono + encabezado + línea), compare (A contra B, antes/después) o background (fondo animado a pantalla completa, para videos sin grabación o pausas entre partes; va en su propia pista «Fondo», debajo de los textos, y TAPA el video que haya debajo). ' +
+      'Es un clip de texto: se posiciona, se anima y se estiliza como un texto (position_y, size —la unidad de todo el gráfico—, color, font, animation…). En el fondo, `color` es el color base y highlight_color/color2 los acentos. ' +
+      'Las infografías no pisan otros textos: se colocan en una pista libre.',
+    inputSchema: { kind: z.enum(['counter', 'bars', 'list', 'progress', 'quote', 'card', 'compare', 'background']), start: z.number(), duration: z.number(), ...GRAPHIC_INPUT, ...TEXT_INPUT, text: GRAPHIC_INPUT.text } as any,
+  },
+  async (a: any) => {
+    const p = await getProject();
+    const preset = GRAPHIC_PRESETS.find((x) => x.kind === a.kind)!;
+    const base = preset.text;
+    const t: any = { ...base, content: a.text ?? '', graphic: { kind: a.kind, ...(a.kind === 'background' ? { pattern: 'blobs', color2: base.graphic?.color2 } : {}), ...graphicFields(a) } };
+    if (a.highlight !== undefined) t.highlight = a.highlight;
+    if (a.animation !== undefined) t.anim = a.animation;
+    if (a.position_y !== undefined) t.y = a.position_y;
+    if (a.size !== undefined) t.size = a.size;
+    if (a.color !== undefined) t.color = a.color;
+    if (a.highlight_color !== undefined) t.highlightColor = a.highlight_color;
+    if (a.uppercase !== undefined) t.uppercase = a.uppercase;
+    Object.assign(t, styleFields(a));
+    await ops([{ op: 'addText', start: fr(a.start, p.fps), dur: fr(a.duration, p.fps), text: t }]);
+    return done(`Agregué la infografía ${a.kind}.`);
+  },
+);
+
+server.registerTool(
+  'set_graphic',
+  {
+    description: 'Cambia los datos de una infografía existente (los mismos campos que add_graphic). Para su posición, tamaño, colores o fuente usa set_text.',
+    inputSchema: { clip_id: z.string(), ...GRAPHIC_INPUT },
+  },
+  async (a: any) => {
+    const patch: any = { graphic: graphicFields(a) };
+    if (a.text !== undefined) patch.content = a.text;
+    await ops([{ op: 'updateClips', ids: [a.clip_id], patch: { text: patch } }]);
+    return done('Infografía editada.');
   },
 );
 

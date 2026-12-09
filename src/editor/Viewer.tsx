@@ -71,7 +71,8 @@ export function Viewer() {
   return (
     <section className="area-view panel">
       <div className="viewer-stage" ref={stage}>
-        <div className="viewer-canvas" style={size} data-no-i18n>
+        <div className="viewer-canvas" style={size}>
+          <div data-no-i18n style={{ display: 'contents' }}>
           <Player
             key={project.aspect}
             ref={ref}
@@ -91,6 +92,7 @@ export function Viewer() {
             initialFrame={Math.min(playhead, duration - 1)}
           />
           {project.clips.length > 0 && <CanvasEditor project={project} k={scale} />}
+          </div>
           {project.clips.length === 0 && (
             <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--dim)', textAlign: 'center', padding: 20, fontSize: 12.5 }}>
               Importa clips y arrástralos al timeline

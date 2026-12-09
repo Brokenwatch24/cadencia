@@ -2,9 +2,9 @@
 // lleva el historial de deshacer y avisa a los clientes conectados.
 import fs from 'node:fs';
 import path from 'node:path';
-import { applyOp, newProject, projectDuration, SILENT_OPS, type Op, type OpContext } from '../shared/ops';
+import { applyOp, newProject, projectDuration, SILENT_OPS, uid, type Op, type OpContext } from '../shared/ops';
 import type { Aspect, ClaudeState, HistoryEntry, HistoryState, Project, ProjectSummary, ServerEvent } from '../shared/types';
-import { PROJECTS_DIR, projectDir } from './config';
+import { forgetParent, PROJECTS_DIR, projectDir, setParent } from './config';
 
 type Listener = (e: ServerEvent) => void;
 
@@ -55,6 +55,7 @@ class Store {
       if (!fs.existsSync(file)) continue;
       try {
         const p: Project = this.loaded.get(id)?.project ?? JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (p.variantOf) continue;
         const firstVideo = p.media.find((m) => m.thumbs);
         out.push({
           id: p.id,
@@ -64,6 +65,7 @@ class Store {
           clips: p.clips.length,
           updatedAt: p.updatedAt,
           thumb: firstVideo?.thumbs ? `${firstVideo.thumbs.url}/001.jpg` : undefined,
+          series: p.series,
         });
       } catch {
         /* proyecto dañado: se ignora en la lista */
@@ -82,7 +84,23 @@ class Store {
 
   remove(id: string) {
     this.loaded.delete(id);
+    forgetParent(id);
     fs.rmSync(projectDir(id), { recursive: true, force: true });
+  }
+
+  /** Copia de trabajo del proyecto (para las opciones de Claude). Usa las carpetas de medios del original (ver dataId). */
+  fork(id: string): Project {
+    const src = this.get(id).project;
+    const p: Project = { ...structuredClone(src), id: uid(10), variantOf: id, updatedAt: Date.now() };
+    fs.mkdirSync(projectDir(p.id), { recursive: true });
+    this.register(p, emptyClaude());
+    this.saveNow(p.id);
+    return p;
+  }
+
+  /** ¿Está cargado o guardado este proyecto? */
+  exists(id: string) {
+    return this.loaded.has(id) || fs.existsSync(path.join(projectDir(id), 'project.json'));
   }
 
   get(id: string): Loaded {
@@ -102,6 +120,7 @@ class Store {
   }
 
   private register(p: Project, claude: ClaudeState, hist?: SavedHistory | null) {
+    if (p.variantOf) setParent(p.id, p.variantOf);
     let l: Loaded;
     if (hist) {
       // historial guardado: deshacer sobrevive a reinicios del servidor

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { clipEnd, uid } from '../shared/ops';
 import type { MediaItem, Project } from '../shared/types';
-import { projectDir } from './config';
+import { dataDir } from './config';
 import { getKey } from './connections';
 import { importFiles } from './media';
 import { store } from './store';
@@ -153,7 +153,7 @@ const slug = (s: string) =>
 
 export async function generate(pid: string, req: GenRequest, author: 'user' | 'claude' = 'user', runId?: string) {
   const audio = await fetchAudio(req);
-  const dir = path.join(projectDir(pid), 'generated');
+  const dir = path.join(dataDir(pid), 'generated');
   fs.mkdirSync(dir, { recursive: true });
   const prefix = { voice: 'voz', music: 'musica', sfx: 'sfx' }[req.kind];
   const file = path.join(dir, `${prefix}-${slug(req.text)}-${uid(4)}.mp3`);

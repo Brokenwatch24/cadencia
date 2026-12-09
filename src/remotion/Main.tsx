@@ -6,6 +6,7 @@ import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, Video, continueRend
 import { propAt } from '../../shared/anim';
 import { ASPECTS, type Clip, type Mask, type MediaItem, type Multicam, type Project, type Transition } from '../../shared/types';
 import { chromaMatrix, gradeIsEmpty, gradeTables } from '../../shared/grade';
+import { Graphic } from './Graphic';
 import { maskAt } from '../../shared/track';
 
 export interface MainProps {
@@ -387,6 +388,15 @@ const TextClip: React.FC<{ clip: Clip; baseW: number; baseH: number }> = ({ clip
       .finally(() => continueRender(fontHandle));
   }, [family, t.weight, t.italic, t.content, fontHandle]);
 
+  // fondo animado: ocupa todo el lienzo, sin animación de entrada ni salida
+  if (t.graphic?.kind === 'background') {
+    return (
+      <AbsoluteFill style={{ opacity: propAt(c, 'opacity', f) }}>
+        <Graphic t={t} g={t.graphic} f={f} fps={fps} W={W} H={H} />
+      </AbsoluteFill>
+    );
+  }
+
   const enter = spring({ frame: f, fps, config: t.anim === 'bounce' ? { damping: 8, stiffness: 140 } : { damping: 14, stiffness: 160 } });
   const exit = interpolate(f, [c.dur - 6, c.dur], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   let anim = '';
@@ -464,7 +474,7 @@ const TextClip: React.FC<{ clip: Clip; baseW: number; baseH: number }> = ({ clip
       })
     : null;
 
-  const content = karaoke ?? words.map((w, i) => {
+  const content = t.graphic ? <Graphic t={t} g={t.graphic} f={f} fps={fps} W={W} H={H} /> : karaoke ?? words.map((w, i) => {
     if (shown >= visibleChars) return null;
     const part = w.slice(0, Math.max(0, visibleChars - shown));
     shown += w.length;

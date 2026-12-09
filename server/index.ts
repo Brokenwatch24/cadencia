@@ -7,7 +7,7 @@ import { WebSocketServer } from 'ws';
 import type { Op } from '../shared/ops';
 import type { Aspect, ServerEvent } from '../shared/types';
 import { claudeVersion, isRunning, resetSession, resolveRun, startRun, stopRun } from './claude';
-import { PORT, PROJECTS_DIR, ROOT, mediaDir, projectDir } from './config';
+import { PORT, PROJECTS_DIR, ROOT, mediaDir, projectDir, dataDir } from './config';
 import { findSilences, frameAt, importFiles, transcribeMissing } from './media';
 import { pickFiles } from './picker';
 import { systemFonts } from './fonts';
@@ -27,6 +27,8 @@ import { uid } from '../shared/ops';
 import { cancelExport, EXPORT_DIR, listJobs, startExport } from './export';
 import { spawn } from 'node:child_process';
 import { store } from './store';
+import { buildEpisode, createSeries, episodes, getSeries, listSeries, newEpisode, removeSeries, updateSeries } from './series';
+import { cleanupStaleVariants, discardVariants, pickVariant, startVariants } from './variants';
 import { whisperAvailable } from './transcribe';
 
 const app = express();
@@ -64,9 +66,37 @@ app.post('/api/projects', (req, res) => {
 });
 
 app.delete('/api/projects/:id', (req, res) => {
+  // sus opciones de Claude en preparación también se borran
+  if (store.exists(pid(req))) for (const s of store.claude(pid(req)).variantSets ?? []) if (s.status === 'running' || s.status === 'ready') discardVariants(pid(req), s.id);
+  if (isRunning(pid(req))) stopRun(pid(req));
   store.remove(pid(req));
   res.json({ ok: true });
 });
+
+// ---- series ----
+app.get('/api/series', (_req, res) => res.json(listSeries()));
+app.post('/api/series', (req, res) => res.json(createSeries(req.body ?? {})));
+app.get('/api/series/:sid', (req, res) => res.json({ series: getSeries(String(req.params.sid)), episodes: episodes(String(req.params.sid)) }));
+app.put('/api/series/:sid', (req, res) => res.json(updateSeries(String(req.params.sid), req.body ?? {})));
+app.delete('/api/series/:sid', (req, res) => {
+  removeSeries(String(req.params.sid));
+  res.json({ ok: true });
+});
+app.post(
+  '/api/series/:sid/episodes',
+  wrap(async (req, res) => {
+    const b = req.body ?? {};
+    const id = await newEpisode(String(req.params.sid), String(b.topic ?? ''), String(b.notes ?? ''), b.options !== undefined ? Number(b.options) : undefined, !!b.build);
+    res.json({ id });
+  }),
+);
+app.post(
+  '/api/projects/:id/series/build',
+  wrap(async (req, res) => {
+    await buildEpisode(pid(req), Number(req.body?.options ?? 1));
+    res.json({ ok: true });
+  }),
+);
 
 app.get('/api/projects/:id', (req, res) => {
   const l = store.get(pid(req));
@@ -115,7 +145,7 @@ app.put(
   '/api/projects/:id/upload',
   wrap(async (req, res) => {
     const name = path.basename(String(req.query.name ?? 'archivo')).replace(/[<>:"/\\|?*]/g, '_');
-    const dir = path.join(projectDir(pid(req)), 'uploads');
+    const dir = path.join(dataDir(pid(req)), 'uploads');
     fs.mkdirSync(dir, { recursive: true });
     let dest = path.join(dir, name);
     if (fs.existsSync(dest)) dest = path.join(dir, `${Date.now()}-${name}`);
@@ -159,6 +189,20 @@ app.post(
     res.json(run);
   }),
 );
+app.post(
+  '/api/projects/:id/claude/variants',
+  wrap(async (req, res) => {
+    res.json(await startVariants(pid(req), String(req.body.text ?? ''), req.body.range, Number(req.body.n ?? 2)));
+  }),
+);
+app.post('/api/projects/:id/claude/variants/:sid/pick', (req, res) => {
+  pickVariant(pid(req), String(req.params.sid), Number(req.body.index));
+  res.json({ ok: true });
+});
+app.post('/api/projects/:id/claude/variants/:sid/discard', (req, res) => {
+  discardVariants(pid(req), String(req.params.sid));
+  res.json({ ok: true });
+});
 app.post('/api/projects/:id/claude/stop', (req, res) => {
   stopRun(pid(req));
   res.json({ ok: true });
@@ -476,6 +520,8 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
     process.exit(0);
   });
 }
+
+cleanupStaleVariants();
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Cadencia · servidor en http://127.0.0.1:${PORT}`);

@@ -135,6 +135,35 @@ export interface TextProps {
   glow?: string;
   /** radio de la caja de fondo en em (por defecto 0.3) */
   radius?: number;
+  /** infografía animada: el clip dibuja un gráfico en lugar de solo el texto (`content` es su texto principal) */
+  graphic?: GraphicProps;
+}
+
+export type GraphicKind = 'counter' | 'bars' | 'list' | 'progress' | 'quote' | 'card' | 'compare' | 'background';
+
+/** Infografía animada. Se dibuja con la fuente, el tamaño y los colores del texto que la contiene. */
+export interface GraphicProps {
+  kind: GraphicKind;
+  /** encabezado pequeño (barras, lista, tarjeta, comparación) o autor de la cita */
+  title?: string;
+  /** contador y progreso: valor final (progreso en %) */
+  value?: number;
+  /** contador: valor inicial */
+  from?: number;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  /** barras, lista y comparación: elementos (en comparación, los dos lados) */
+  items?: { label: string; value?: number; icon?: string }[];
+  /** icono de lucide (nombre en PascalCase, p. ej. «Rocket») para la tarjeta */
+  icon?: string;
+  /** color de acento (por defecto el de resaltado del texto) */
+  accent?: string;
+  /** fondo animado: dibujo y segundo color */
+  pattern?: 'gradient' | 'blobs' | 'grid' | 'dots' | 'rays';
+  color2?: string;
+  /** cuánto dura la animación de entrada en segundos (por defecto 1.2) */
+  speed?: number;
 }
 
 export type TransitionKind = 'crossfade' | 'black' | 'white' | 'slide' | 'push' | 'zoom' | 'blur' | 'wipe';
@@ -263,6 +292,10 @@ export interface Project {
   markers: Marker[];
   styleId?: string;
   multicam?: Multicam;
+  /** copia de trabajo de una «opción» de Claude (no se lista; se borra al elegir o descartar) */
+  variantOf?: string;
+  /** capítulo de una serie */
+  series?: { id: string; n: number; topic: string; notes?: string; built?: boolean };
   createdAt: number;
   updatedAt: number;
 }
@@ -289,6 +322,7 @@ export interface ProjectSummary {
   clips: number;
   updatedAt: number;
   thumb?: string;
+  series?: Project['series'];
 }
 
 // ---- Claude ----
@@ -306,7 +340,34 @@ export interface ClaudeMessage {
   text: string;
   range?: { start: number; end: number };
   runId?: string;
+  /** mensaje que muestra un grupo de opciones */
+  variantSetId?: string;
   at: number;
+}
+
+/** Varias versiones de un mismo pedido, cada una en una copia del proyecto, para previsualizar y elegir. */
+export interface VariantSet {
+  id: string;
+  text: string;
+  range?: { start: number; end: number };
+  status: 'running' | 'ready' | 'picked' | 'discarded';
+  /** entrada del historial cuando se pidió (para avisar si el proyecto cambió después) */
+  baseEntry: number;
+  options: {
+    projectId: string;
+    runId: string;
+    /** enfoque que se le pidió a esta opción */
+    angle: string;
+    status: ClaudeRun['status'];
+    reply: string;
+    steps: number;
+    changes: number;
+    error?: string;
+  }[];
+  picked?: number;
+  /** ejecución creada en el proyecto al elegir (para aceptar o deshacer como siempre) */
+  runId?: string;
+  createdAt: number;
 }
 
 export interface ClaudeRun {
@@ -326,6 +387,7 @@ export interface ClaudeState {
   sessionId?: string;
   messages: ClaudeMessage[];
   runs: ClaudeRun[];
+  variantSets?: VariantSet[];
 }
 
 // ---- Exportación ----
@@ -347,3 +409,31 @@ export type ServerEvent =
   | { type: 'claude'; claude: ClaudeState }
   | { type: 'export'; jobs: ExportJob[] }
   | { type: 'toast'; level: 'info' | 'error'; text: string };
+
+// ---- Series ----
+
+/** Una serie: formato fijo (estilo gráfico, guía, tipo) del que salen capítulos. */
+export interface Series {
+  id: string;
+  name: string;
+  /** de qué trata la serie */
+  premise: string;
+  /** generated: Claude crea el video entero (fondos, textos, infografías, voz y música); footage: se monta material grabado */
+  kind: 'generated' | 'footage';
+  aspect: Aspect;
+  styleId?: string;
+  /** guía de la serie: tono, estructura, elementos que se repiten (intro, cierre, colores…) */
+  guide: string;
+  /** duración objetivo de cada capítulo en segundos */
+  duration: number;
+  /** cuántas opciones prepara Claude al crear un capítulo (1 = directo) */
+  options?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SeriesSummary extends Series {
+  episodes: number;
+  thumb?: string;
+  lastAt?: number;
+}

@@ -45,10 +45,13 @@ electron/       app de escritorio (ventana, arranque del servidor, actualizacion
 server/         servidor local: API, medios, FFmpeg, exportación, Claude Code, herramientas MCP
   mcp.ts          herramientas que usa Claude (cada una llama a la misma API que la interfaz)
   motion.ts       rampas, estabilización y seguimiento
+  series.ts       series: capítulos y las instrucciones con las que Claude los monta
+  variants.ts     opciones de Claude (copias del proyecto para previsualizar y elegir)
   *_worker.py     procesos de IA local (transcripción, segmentación, seguimiento)
 shared/         lógica compartida por servidor, interfaz y render
   ops.ts          operaciones puras sobre el proyecto (TODA edición pasa por aquí)
   types.ts        modelo de datos del proyecto
+  graphics.ts     infografías animadas (modelos; se dibujan en src/remotion/Graphic.tsx)
 src/            interfaz (React)
   remotion/       composición de Remotion: lo que se ve en el visor y en el video exportado
   editor/         paneles, timeline, inspector

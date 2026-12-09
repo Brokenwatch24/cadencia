@@ -10,7 +10,7 @@ import { clipEnd, uid, type Op } from '../shared/ops';
 import { rampMap, setptsExpr, type RampPoints } from '../shared/ramp';
 import { ASPECTS, type Clip, type Keyframe, type Mask, type MediaItem, type Project } from '../shared/types';
 import { srcToCanvas, type MaskFollow, type TrackPt } from '../shared/track';
-import { ROOT, WORKSPACE, mediaDir, projectDir } from './config';
+import { ROOT, WORKSPACE, mediaDir, dataDir } from './config';
 import { applyLut, filterPath } from './luts';
 import { hasNvenc, importFiles, run } from './media';
 import { store } from './store';
@@ -52,7 +52,7 @@ async function importDerived(pid: string, parent: MediaItem, file: string, kind:
 }
 
 const derivedDir = (pid: string) => {
-  const d = path.join(projectDir(pid), 'derived');
+  const d = path.join(dataDir(pid), 'derived');
   fs.mkdirSync(d, { recursive: true });
   return d;
 };

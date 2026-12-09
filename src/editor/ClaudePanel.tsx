@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Check, CircleSlash, Loader2, RotateCcw, Sparkles, Square, Undo2, X, TriangleAlert } from 'lucide-react';
+import { ArrowUp, Check, CircleSlash, Layers, Loader2, RotateCcw, Sparkles, Square, Undo2, X, TriangleAlert } from 'lucide-react';
+import { VariantCards } from './Variants';
 import { fmtTime } from '../../shared/ops';
 import type { ClaudeMessage, ClaudeRun } from '../../shared/types';
 import { api, set, toast, useEditor } from '../state';
@@ -21,11 +22,16 @@ export function ClaudePanel() {
   const whisper = useEditor((s) => s.status?.whisper);
   const hasTranscript = useEditor((s) => s.project!.media.some((m) => m.transcriptStatus === 'ready'));
   const focusTick = useEditor((s) => s.composerFocus);
+  const series = useEditor((s) => s.project!.series);
+  const hasMedia = useEditor((s) => s.project!.media.length > 0);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  /** cuántas opciones pedir (1 = editar directamente) */
+  const [n, setN] = useState(1);
   const box = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const running = claude?.runs.some((r) => r.status === 'running') ?? false;
+  const preparing = claude?.variantSets?.some((s) => s.status === 'running') ?? false;
+  const running = (claude?.runs.some((r) => r.status === 'running') ?? false) || preparing;
 
   useEffect(() => {
     if (focusTick) box.current?.focus();
@@ -40,7 +46,8 @@ export function ClaudePanel() {
     if (!t || running) return;
     setSending(true);
     try {
-      await api.post(`/api/projects/${pid}/claude`, { text: t, range: range ?? undefined });
+      if (n > 1) await api.post(`/api/projects/${pid}/claude/variants`, { text: t, range: range ?? undefined, n });
+      else await api.post(`/api/projects/${pid}/claude`, { text: t, range: range ?? undefined });
       setText('');
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), 'error');
@@ -69,7 +76,25 @@ export function ClaudePanel() {
       </div>
 
       <div className="msgs scroll" ref={list}>
-        {!claude?.messages.length && (
+        {series && !series.built && (
+          <div className="episode-card">
+            <div style={{ fontWeight: 600 }}>
+              <span>{`Capítulo ${series.n}`}</span> · <span data-no-i18n>{series.topic}</span>
+            </div>
+            <div className="dim" style={{ fontSize: 12 }}>
+              {hasMedia ? 'Cuando tengas todo el material importado, Claude monta el capítulo siguiendo la serie.' : 'Importa el material del capítulo en Medios; luego Claude lo monta siguiendo la serie.'}
+            </div>
+            <button
+              className="btn sm primary"
+              style={{ alignSelf: 'flex-start' }}
+              disabled={running || !hasMedia}
+              onClick={() => api.post(`/api/projects/${pid}/series/build`, { options: n }).catch((e) => toast(e instanceof Error ? e.message : String(e), 'error'))}
+            >
+              <Sparkles size={13} /> {n > 1 ? `Montar el capítulo (${n} opciones)` : 'Montar el capítulo'}
+            </button>
+          </div>
+        )}
+        {!claude?.messages.length && !series && (
           <div className="empty" style={{ textAlign: 'left', padding: '6px 2px' }}>
             <div style={{ color: 'var(--text-2)', marginBottom: 8 }}>Pídeme cambios sobre todo el video o sobre un trozo.</div>
             <div>1. Selecciona un rango en el timeline (arrastra sobre las pistas) o en la transcripción.</div>
@@ -77,7 +102,13 @@ export function ClaudePanel() {
             <div>3. Mira el resultado y acéptalo o deshazlo con un clic.</div>
           </div>
         )}
-        {claude?.messages.map((m) => <Message key={m.id} m={m} run={m.runId ? runs.get(m.runId) : undefined} fps={fps} pid={pid} />)}
+        {claude?.messages.map((m) =>
+          m.variantSetId ? (
+            <VariantCards key={m.id} set={claude.variantSets?.find((s) => s.id === m.variantSetId)} pid={pid} />
+          ) : (
+            <Message key={m.id} m={m} run={m.runId ? runs.get(m.runId) : undefined} fps={fps} pid={pid} />
+          ),
+        )}
       </div>
 
       {!whisper && !hasTranscript && (
@@ -115,9 +146,20 @@ export function ClaudePanel() {
           }}
         />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span className="dim mono" style={{ fontSize: 10.5 }}>Enter envía · Shift+Enter nueva línea</span>
+          <span className="options-picker" title="Cuántas opciones distintas preparar para elegir con vista previa">
+            <Layers size={12} />
+            {[1, 2, 3, 4].map((k) => (
+              <button key={k} className={n === k ? 'on' : ''} onClick={() => setN(k)}>
+                {k}
+              </button>
+            ))}
+          </span>
           <span style={{ flex: 1 }} />
-          {running ? (
+          {preparing ? (
+            <span className="dim" style={{ fontSize: 11.5 }}>
+              <Loader2 size={12} className="spin" /> Preparando opciones…
+            </span>
+          ) : running ? (
             <button className="btn sm" onClick={() => api.post(`/api/projects/${pid}/claude/stop`)}>
               <Square size={11} fill="currentColor" /> Detener
             </button>

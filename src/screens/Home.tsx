@@ -4,6 +4,7 @@ import type { Aspect, ProjectSummary } from '../../shared/types';
 import { api, toast } from '../state';
 import { locale, tr } from '../i18n';
 import { LangPicker } from '../ui/LangPicker';
+import { SeriesSection } from './SeriesScreen';
 
 export const ASPECT_ICON: Record<Aspect, typeof Square> = {
   '9:16': RectangleVertical,
@@ -88,6 +89,8 @@ export function Home() {
             <Plus size={16} /> Crear proyecto
           </button>
         </div>
+
+        <SeriesSection />
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 14 }}>
           <h2 className="display" style={{ font: '700 20px var(--display)', margin: 0 }}>Continuar</h2>

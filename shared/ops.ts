@@ -1,5 +1,6 @@
 // Operaciones puras sobre el proyecto. Las usan la interfaz (vía API) y Claude (vía MCP).
 // Cada operación recibe una copia del proyecto y devuelve una etiqueta legible para el historial.
+import { graphicLabel } from './graphics';
 import { nanoid } from 'nanoid';
 import { splitKeyframes, baseValue } from './anim';
 import type {
@@ -163,6 +164,27 @@ function markAuthor(c: Clip, author: Author, runId?: string) {
   if (author === 'claude' && runId) c.pendingRun = runId;
 }
 
+/** nombre de la pista de los fondos animados (debajo de los textos) */
+export const BG_TRACK = 'Fondo';
+
+/** Primera pista de texto sin nada entre `start` y `end` (sin contar la de fondos ni los subtítulos); si no hay, crea una arriba. */
+function freeTextTrack(p: Project, start: number, end: number, ctx: OpContext): Track {
+  const free = p.tracks.find(
+    (t) => t.kind === 'text' && !t.locked && t.name !== BG_TRACK && t.name !== 'Subtítulos' && !p.clips.some((c) => c.trackId === t.id && c.start < end && clipEnd(c) > start),
+  );
+  if (free) return free;
+  applyOp(p, { op: 'addTrack', kind: 'text' }, ctx);
+  return p.tracks.find((t) => t.kind === 'text')!;
+}
+
+/** Pista «Fondo» (la crea debajo de las demás pistas de texto si no existe). */
+function backgroundTrack(p: Project, ctx: OpContext): Track {
+  const t = p.tracks.find((x) => x.kind === 'text' && x.name === BG_TRACK);
+  if (t) return t;
+  applyOp(p, { op: 'addTrack', kind: 'text', name: BG_TRACK, below: true }, ctx);
+  return p.tracks.find((x) => x.kind === 'text' && x.name === BG_TRACK)!;
+}
+
 function deepMerge<T>(target: T, patch: any): T {
   for (const [k, v] of Object.entries(patch ?? {})) {
     if (v && typeof v === 'object' && !Array.isArray(v) && (target as any)[k] && typeof (target as any)[k] === 'object') {
@@ -182,7 +204,7 @@ function deepMerge<T>(target: T, patch: any): T {
 export type Op =
   | { op: 'rename'; name: string }
   | { op: 'setAspect'; aspect: Aspect }
-  | { op: 'addTrack'; kind: Track['kind']; name?: string }
+  | { op: 'addTrack'; kind: Track['kind']; name?: string; below?: boolean }
   | { op: 'updateTrack'; id: string; patch: Partial<Omit<Track, 'id' | 'kind'>> }
   | { op: 'addMediaClip'; mediaId: string; trackId?: string; start?: number; sourceIn?: number; sourceOut?: number }
   | { op: 'addText'; start: number; dur: number; text?: Partial<TextProps>; trackId?: string }
@@ -207,6 +229,16 @@ export type Op =
   | { op: 'closeGaps'; trackId: string }
   | { op: 'addMarker'; f: number; label: string }
   | { op: 'acceptRun'; runId: string }
+  | {
+      op: 'adoptVariant';
+      tracks: Track[];
+      clips: Clip[];
+      markers: Project['markers'];
+      styleId: string | null;
+      multicam: Project['multicam'] | null;
+      aspect: Aspect;
+      media: MediaItem[];
+    }
   | { op: 'addMedia'; media: MediaItem }
   | { op: 'updateMedia'; id: string; patch: Partial<MediaItem> };
 
@@ -244,9 +276,12 @@ export function applyOp(p: Project, o: Op, ctx: OpContext): string {
       let id = `${prefix}${n}`;
       while (p.tracks.some((t) => t.id === id)) id = `${prefix}${uid(3)}`;
       const track: Track = { id, kind: o.kind, name: o.name ?? id, muted: false, hidden: false, locked: false };
-      // video nuevo encima del resto de video; audio al final
+      // video nuevo encima del resto de video; audio al final; `below` la pone debajo de las de su tipo
       if (o.kind === 'audio') p.tracks.push(track);
-      else {
+      else if (o.below) {
+        const lastOfKind = p.tracks.map((t) => t.kind).lastIndexOf(o.kind);
+        p.tracks.splice(lastOfKind < 0 ? 0 : lastOfKind + 1, 0, track);
+      } else {
         const firstOfKind = p.tracks.findIndex((t) => t.kind === o.kind);
         p.tracks.splice(firstOfKind < 0 ? 0 : firstOfKind, 0, track);
       }
@@ -279,21 +314,27 @@ export function applyOp(p: Project, o: Op, ctx: OpContext): string {
     }
 
     case 'addText': {
-      const trackId = o.trackId ?? p.tracks.find((t) => t.kind === 'text')?.id;
-      if (!trackId) throw new Error('No hay pista de texto');
       const text = { ...DEFAULT_TEXT, ...o.text };
+      let trackId = o.trackId;
+      if (!trackId && text.graphic) {
+        // las infografías no pisan otros textos: el fondo va en su pista «Fondo», debajo de los textos;
+        // el resto, en la primera pista de texto libre (o en una nueva)
+        trackId = text.graphic.kind === 'background' ? backgroundTrack(p, ctx).id : freeTextTrack(p, o.start, o.start + o.dur, ctx).id;
+      }
+      trackId ??= p.tracks.find((t) => t.kind === 'text' && t.name !== BG_TRACK)?.id;
+      if (!trackId) throw new Error('No hay pista de texto');
       clearSpace(p, trackId, o.start, o.start + o.dur);
-      const c = makeClip({ trackId, kind: 'text', start: o.start, dur: Math.max(1, o.dur), text, label: text.content }, author);
+      const c = makeClip({ trackId, kind: 'text', start: o.start, dur: Math.max(1, o.dur), text, label: graphicLabel(text) }, author);
       markAuthor(c, author, runId);
       p.clips.push(c);
-      return `Texto «${text.content.slice(0, 24)}»`;
+      return text.graphic ? graphicLabel(text) : `Texto «${text.content.slice(0, 24)}»`;
     }
 
     case 'updateClips': {
       for (const id of o.ids) {
         const c = getClip(p, id);
         deepMerge(c, o.patch);
-        if (o.patch?.text?.content) c.label = o.patch.text.content;
+        if (c.text && (o.patch?.text?.content || o.patch?.text?.graphic)) c.label = graphicLabel(c.text);
         markAuthor(c, author, runId);
       }
       return o.ids.length > 1 ? `Ajustar ${o.ids.length} clips` : `Ajustar ${getClip(p, o.ids[0]).label ?? 'clip'}`;
@@ -391,11 +432,7 @@ export function applyOp(p: Project, o: Op, ctx: OpContext): string {
       for (const it of o.items) {
         const start = Math.max(0, Math.round(o.start + it.at));
         const end = start + Math.max(1, Math.round(it.dur));
-        let track = p.tracks.find((t) => t.kind === 'text' && !t.locked && !p.clips.some((c) => c.trackId === t.id && c.start < end && clipEnd(c) > start));
-        if (!track) {
-          applyOp(p, { op: 'addTrack', kind: 'text' }, ctx);
-          track = p.tracks.find((t) => t.kind === 'text')!;
-        }
+        const track = freeTextTrack(p, start, end, ctx);
         const text = { ...DEFAULT_TEXT, ...it.text };
         const c = makeClip({ trackId: track.id, kind: 'text', start, dur: end - start, text, label: text.content }, author);
         markAuthor(c, author, runId);
@@ -547,6 +584,19 @@ export function applyOp(p: Project, o: Op, ctx: OpContext): string {
     case 'addMarker':
       p.markers.push({ id: uid(), f: o.f, label: o.label, author });
       return `Marcador «${o.label}»`;
+
+    case 'adoptVariant':
+      // una opción de Claude reemplaza el timeline (sus medios nuevos se suman a los del proyecto)
+      p.tracks = structuredClone(o.tracks);
+      p.clips = structuredClone(o.clips);
+      p.markers = structuredClone(o.markers);
+      p.aspect = o.aspect;
+      if (o.styleId) p.styleId = o.styleId;
+      else delete p.styleId;
+      if (o.multicam) p.multicam = structuredClone(o.multicam);
+      else delete p.multicam;
+      for (const m of o.media) if (!p.media.some((x) => x.id === m.id)) p.media.push(structuredClone(m));
+      return 'Elegir una opción de Claude';
 
     case 'acceptRun':
       for (const c of p.clips) if (c.pendingRun === o.runId) delete c.pendingRun;

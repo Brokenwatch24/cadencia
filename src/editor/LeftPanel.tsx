@@ -17,10 +17,18 @@ import {
   Type,
   Video,
   WandSparkles,
+  Hash,
+  ChartBar,
+  ListOrdered,
+  Gauge,
+  Quote,
+  IdCard,
+  Columns2,
+  Layers,
 } from 'lucide-react';
 import { fmtTime } from '../../shared/ops';
 import { timelineWords, toLines } from '../../shared/transcript';
-import type { MediaItem, TextProps } from '../../shared/types';
+import type { GraphicKind, MediaItem, TextProps } from '../../shared/types';
 import { api, apply, get, seek, set, toast, useEditor } from '../state';
 import { StylesPanel } from './StylesPanel';
 import { AudioPanel } from './AudioPanel';
@@ -30,6 +38,7 @@ import { ColorPanel } from './ColorPanel';
 import { MotionPanel } from './MotionPanel';
 import { STICKER_GROUPS, STICKER_LOOPS, STICKER_TEXT, TEMPLATES } from '../../shared/templates';
 import { locale, tr } from '../i18n';
+import { GRAPHIC_PRESETS } from '../../shared/graphics';
 
 /** Los textos de ejemplo (plantillas, títulos) se insertan en el idioma de la interfaz. */
 const localText = (t: Partial<TextProps>): Partial<TextProps> => ({
@@ -362,6 +371,7 @@ function TextPanel() {
             </div>
           </button>
         ))}
+        <Infographics />
         <TemplatesAndStickers />
         <div className="section-label">
           <Sparkles size={12} /> Con Claude
@@ -372,6 +382,60 @@ function TextPanel() {
       </div>
     </>
   );
+}
+
+const GRAPHIC_ICON: Record<GraphicKind, typeof Type> = {
+  counter: Hash,
+  bars: ChartBar,
+  list: ListOrdered,
+  progress: Gauge,
+  quote: Quote,
+  card: IdCard,
+  compare: Columns2,
+  background: Layers,
+};
+
+/** Infografías animadas: se insertan en el cabezal con datos de ejemplo y se editan en el inspector. */
+function Infographics() {
+  const fps = useEditor((s) => s.project!.fps);
+  return (
+    <>
+      <div className="section-label">
+        <ChartBar size={12} /> Infografías
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6 }}>
+        {GRAPHIC_PRESETS.map((g) => {
+          const Icon = GRAPHIC_ICON[g.kind];
+          return (
+            <button
+              key={g.kind}
+              className="btn sm"
+              style={{ justifyContent: 'flex-start', height: 'auto', padding: '7px 8px', textAlign: 'left' }}
+              title={g.desc}
+              onClick={() => apply({ op: 'addText', start: get().playhead, dur: Math.round(g.dur * fps), text: localGraphic(g.text) })}
+            >
+              <Icon size={14} style={{ flex: 'none' }} />
+              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.name}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** Datos de ejemplo de una infografía, en el idioma de la interfaz. */
+function localGraphic(t: Partial<TextProps>): Partial<TextProps> {
+  const g = t.graphic!;
+  return {
+    ...localText(t),
+    graphic: {
+      ...g,
+      ...(g.title ? { title: tr(g.title) } : {}),
+      ...(g.suffix ? { suffix: tr(g.suffix.trim()) === g.suffix.trim() ? g.suffix : ' ' + tr(g.suffix.trim()) } : {}),
+      ...(g.items ? { items: g.items.map((it) => ({ ...it, label: tr(it.label) })) } : {}),
+    },
+  };
 }
 
 /** Plantillas de texto animado (varias piezas) y stickers de emoji con movimiento. */

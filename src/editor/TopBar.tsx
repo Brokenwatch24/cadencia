@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Redo2, Undo2 } from 'lucide-react';
+import { Download, Library, Redo2, Undo2 } from 'lucide-react';
 import type { Aspect } from '../../shared/types';
 import { ASPECT_ICON } from '../screens/Home';
 import { apply, redo, undo, useEditor } from '../state';
@@ -36,9 +36,16 @@ export function TopBar() {
           onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && (e.target as HTMLInputElement).blur()}
         />
       ) : (
+        <>
+        {project.series && (
+          <button className="btn ghost sm" title="Volver a la serie" onClick={() => (location.hash = `#/s/${project.series!.id}`)}>
+            <Library size={13} /> <span>{`Capítulo ${project.series.n}`}</span>
+          </button>
+        )}
         <span className="project-name" data-no-i18n onDoubleClick={() => setEditing(true)} title="Doble clic para renombrar">
           {project.name}
         </span>
+        </>
       )}
 
       <div className="seg" style={{ marginLeft: 6 }}>

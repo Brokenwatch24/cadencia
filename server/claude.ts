@@ -85,6 +85,8 @@ const TOOL_LABEL: Record<string, (i: any) => string> = {
   add_media_clip: () => 'Insertando un clip',
   set_aspect: (i) => `Formato ${i?.aspect}`,
   add_marker: () => 'Dejando un marcador',
+  add_graphic: (i) => `Agregando una infografía (${i?.kind ?? ''})`,
+  set_graphic: () => 'Editando una infografía',
 };
 
 function t(sec: unknown) {
@@ -103,11 +105,23 @@ interface Active {
 const active = new Map<string, Active>();
 const beforeEntries = new Map<string, number>(); // runId -> entrada del historial anterior
 
+/** Punto del historial al que vuelve «Deshacer» de una ejecución creada fuera de startRun (opciones). */
+export function registerBefore(runId: string, entryId: number) {
+  beforeEntries.set(runId, entryId);
+}
+
 export function isRunning(pid: string) {
   return active.has(pid);
 }
 
-export async function startRun(pid: string, text: string, range?: { start: number; end: number }) {
+export interface RunOptions {
+  /** continuar (bifurcando) la conversación de otro proyecto: las opciones parten de la charla del proyecto original */
+  forkFrom?: { sessionId?: string; cwd: string };
+  /** instrucciones que se anteponen al mensaje (no se muestran en el chat) */
+  prefix?: string;
+}
+
+export async function startRun(pid: string, text: string, range?: { start: number; end: number }, opts: RunOptions = {}) {
   if (active.has(pid)) throw new Error('Claude ya está trabajando en este proyecto');
   const v = await claudeVersion();
   if (!v) throw new Error('No se encontró Claude Code. Instálalo y abre sesión con `claude` en una terminal.');
@@ -143,6 +157,7 @@ export async function startRun(pid: string, text: string, range?: { start: numbe
 
   const fps = project.fps;
   let prompt = text;
+  if (opts.prefix) prompt = `${opts.prefix}\n\n${prompt}`;
   if (range) {
     prompt =
       `RANGO SELECCIONADO: ${t(range.start / fps)} a ${t(range.end / fps)} (segundos ${(range.start / fps).toFixed(2)}–${(range.end / fps).toFixed(2)}).\n\n` +
@@ -170,8 +185,10 @@ export async function startRun(pid: string, text: string, range?: { start: numbe
     '--setting-sources', 'project',
   ];
   if (state.sessionId) args.push('--resume', state.sessionId);
+  else if (opts.forkFrom?.sessionId) args.push('--resume', opts.forkFrom.sessionId, '--fork-session');
 
-  const proc = spawn(CLAUDE_BIN, args, { cwd: dir, windowsHide: true, env: { ...process.env } });
+  // las sesiones de Claude Code se guardan por carpeta: para bifurcar hay que arrancar en la del original
+  const proc = spawn(CLAUDE_BIN, args, { cwd: opts.forkFrom?.cwd ?? dir, windowsHide: true, env: { ...process.env } });
   const a: Active = { proc, run, beforeEntry: beforeEntries.get(run.id)!, messageId: reply.id };
   active.set(pid, a);
   proc.stdin!.write(prompt);
@@ -230,7 +247,8 @@ function handleLine(pid: string, a: Active, line: string) {
       finish(pid, a, 'error', typeof ev.result === 'string' ? ev.result : 'Claude no pudo terminar');
       return;
     }
-    if (!msg.text && typeof ev.result === 'string') msg.text = ev.result;
+    // la respuesta final reemplaza los comentarios intermedios («ahora los stickers…»)
+    if (typeof ev.result === 'string' && ev.result.trim()) msg.text = ev.result.trim();
     finish(pid, a, 'done');
     return;
   }

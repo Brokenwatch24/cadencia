@@ -6,6 +6,7 @@ import { DEFAULT_FONT, FONTS, fontDef, fontStack } from '../remotion/fonts';
 import { api, apply, get, set } from '../state';
 import { PropSlider } from './Inspector';
 import { STICKER_LOOPS } from '../../shared/templates';
+import { GraphicEditor } from './GraphicEditor';
 
 const ANIMS: { v: TextAnim; l: string }[] = [
   { v: 'none', l: 'Ninguna' },
@@ -46,6 +47,7 @@ export function TextTab({ c }: { c: Clip }) {
         style={{ height: 64, padding: 8, resize: 'vertical' }}
         onBlur={(e) => e.target.value !== t.content && upd({ content: e.target.value })}
       />
+      {t.graphic && <GraphicEditor c={c} />}
 
       <div className="section-label">Estilos rápidos</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
@@ -185,7 +187,7 @@ export function TextTab({ c }: { c: Clip }) {
 }
 
 /** Selector de color: vista previa en vivo mientras se elige, un solo cambio en el historial al cerrar. */
-function ColorRow({ label, value, onLive, onCommit }: { label: string; value: string; onLive: (v: string) => void; onCommit: (v: string) => void }) {
+export function ColorRow({ label, value, onLive, onCommit }: { label: string; value: string; onLive: (v: string) => void; onCommit: (v: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   const commit = useRef(onCommit);
   commit.current = onCommit;

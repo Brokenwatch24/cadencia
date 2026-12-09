@@ -1,3 +1,4 @@
+import { graphicParts } from '../../shared/graphics';
 import { timelineBeats } from '../../shared/audio';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -550,7 +551,14 @@ function ClipView({ c, t, project, left, w, pps, selected, dragging, onDown }: C
       {mc && <AngleShade mc={mc} c={c} pps={pps} fps={fps} />}
       <div className="clip-label">
         {c.author === 'claude' && <Bot size={10} style={{ verticalAlign: -1, marginRight: 3 }} />}
-        <span data-no-i18n>{c.kind === 'text' ? c.text?.content : c.label}</span>
+        {c.text?.graphic ? (
+          <span>
+            {graphicParts(c.text).name}
+            {graphicParts(c.text).what && <span data-no-i18n> · {graphicParts(c.text).what}</span>}
+          </span>
+        ) : (
+          <span data-no-i18n>{c.kind === 'text' ? c.text?.content : c.label}</span>
+        )}
         {c.speed !== 1 && <span style={{ opacity: 0.7 }}> · {c.speed}×</span>}
         {c.ramp && <span style={{ opacity: 0.8 }}> · rampa {c.ramp.preset.toLowerCase()}</span>}
         {m?.derivedKind === 'stab' && <span style={{ opacity: 0.8 }}> · estable</span>}

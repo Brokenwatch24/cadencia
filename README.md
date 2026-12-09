@@ -43,7 +43,13 @@ Cadencia es un editor de video que está entre CapCut y DaVinci Resolve, con una
 | <img src="docs/capturas/movimiento.png" alt="Panel de movimiento con rampa de velocidad" /> | **Movimiento.** Rampas de velocidad con curva editable (el sonido se acelera sin voz de ardilla), estabilización, seguimiento de caras (también lejanas) para textos, stickers y máscaras, y multicámara sincronizada por audio. |
 | <img src="docs/capturas/titulos.png" alt="Plantillas de títulos y stickers animados" /> | **Títulos y stickers.** Plantillas animadas (impacto, tercio inferior, neón, máquina de escribir, cuenta atrás, suscríbete…), 48 stickers con movimiento continuo y más de 25 tipografías incluidas. |
 | <img src="docs/capturas/efectos.png" alt="Panel de efectos con máscaras" /> | **Efectos y fondo con IA.** Viñeta, grano, enfoque, blanco y negro, máscaras con borde suave, y quitar o difuminar el fondo sin pantalla verde (MediaPipe, en tu PC). |
+| <img src="docs/capturas/series.png" alt="Página de una serie con sus capítulos" /> | **Series.** Crea una serie con su estilo gráfico, su guía (tono, estructura, lo que se repite) y su tipo: **creada con Claude** (sin grabar nada: fondos animados, textos, infografías, voz y música generadas) o **con tus grabaciones**. Luego escribe el tema del capítulo nuevo y Claude lo monta siguiendo la serie y la estructura del capítulo anterior. |
+| <img src="docs/capturas/opciones.png" alt="Vista previa de varias opciones de Claude" /> | **Opciones para elegir.** Pide de 1 a 4 versiones de un mismo cambio («más dinámico», «otro fondo», un capítulo entero…). Claude prepara cada una por separado, las previsualizas con flechas y aplicas la que te guste; las demás se descartan. |
 | <img src="docs/capturas/audio.png" alt="Panel de audio" /> | **Audio.** Voz limpia (reducción de ruido), normalizar volumen, la música baja sola cuando hablas, cortes al ritmo de la música y generación de música, voces y efectos con ElevenLabs si conectas tu llave. |
+
+<p align="center"><img src="docs/capturas/infografias.png" alt="Infografías animadas: tarjeta, contador, lista y cierre" /></p>
+
+**Infografías animadas:** contador, barras, lista, progreso, cita, tarjeta con icono, comparación y fondos animados. Se insertan desde *Títulos* o las crea Claude, y se editan como cualquier texto (fuente, color, posición, animación).
 
 **Y además:**
 - Formatos 9:16, 16:9, 1:1 y 4:5, con zonas seguras de TikTok, Reels y Shorts.
@@ -101,7 +107,9 @@ En el panel de la derecha escribe lo que quieres. Si seleccionas antes un rango 
 
 > «Quita los silencios y las muletillas» · «Subtítulos de 3 palabras con la palabra activa en amarillo» · «Zoom suave cuando dice "lo más importante"» · «Pon el b-roll del atardecer cuando habla del viaje» · «Haz que el emoji 🔥 siga su cara»
 
-Claude edita con las mismas herramientas que la interfaz, expuestas como servidor [MCP](https://modelcontextprotocol.io): `cut_ranges`, `add_text`, `add_zoom`, `color_grade`, `speed_ramp`, `follow`, `multicam`, `apply_style` y muchas más. Por eso todo lo que hace se puede retocar a mano o deshacer.
+Con el selector **1 2 3 4** junto a *Enviar* eliges cuántas opciones quieres: con más de una, Claude prepara varias versiones en copias del proyecto y tú eliges cuál aplicar después de verlas.
+
+Claude edita con las mismas herramientas que la interfaz, expuestas como servidor [MCP](https://modelcontextprotocol.io): `cut_ranges`, `add_text`, `add_graphic`, `add_zoom`, `color_grade`, `speed_ramp`, `follow`, `multicam`, `apply_style` y muchas más. Por eso todo lo que hace se puede retocar a mano o deshacer.
 
 ## Estilos de la comunidad
 
@@ -172,7 +180,7 @@ Cadencia es un proyecto independiente. No está afiliado a Anthropic ni a ningun
 
 ## English
 
-**Cadencia is a local desktop video editor you drive by chatting with Claude.** It has a real timeline, transcript-based editing, animated captions, color wheels and curves, speed ramps, stabilization, face tracking for stickers and masks, audio-synced multicam, AI background removal (on-device) and shareable editing *styles* with a community library hosted in this repo. Claude edits the same timeline you do through an MCP server, using your Claude subscription via Claude Code. Its changes show up in purple until you accept them.
+**Cadencia is a local desktop video editor you drive by chatting with Claude.** It has a real timeline, transcript-based editing, animated captions, color wheels and curves, speed ramps, stabilization, face tracking for stickers and masks, audio-synced multicam, AI background removal (on-device) and shareable editing *styles* with a community library hosted in this repo. Claude edits the same timeline you do through an MCP server, using your Claude subscription via Claude Code. Its changes show up in purple until you accept them. **Series** keep a fixed format (style, guide, footage or fully generated) and Claude builds each new episode from just a topic; ask for **1–4 options** of any change and preview them before applying one. Animated **infographics** (counters, bars, lists, progress rings, quotes, cards, comparisons, animated backgrounds) let Claude make whole videos without footage.
 
 - **Install (Windows):** Node.js 20+, Git, FFmpeg and Claude Code, then `git clone`, `npm install`, `npm run app`. See [Instalación](#instalación).
 - **Updates:** the app checks GitHub Releases on launch and updates itself.
