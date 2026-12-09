@@ -1,6 +1,6 @@
 {
   "name": "cadencia",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Editor de video de escritorio que se maneja conversando con Claude Code: timeline real, subtítulos, color, rampas, seguimiento, multicámara y estilos de la comunidad.",
   "homepage": "https://github.com/Brokenwatch24/cadencia#readme",
