@@ -57,12 +57,12 @@ export function LeftPanel() {
       {tab === 'text' && <TextPanel />}
       {tab === 'history' && <HistoryPanel />}
       <Suspense fallback={<div className="empty"><Loader2 className="spin" size={16} /></div>}>
-        {tab === 'generate' && <GeneratePanel />}
-        {tab === 'styles' && <StylesPanel />}
-        {tab === 'audio' && <AudioPanel />}
-        {tab === 'effects' && <EffectsPanel />}
-        {tab === 'color' && <ColorPanel />}
-        {tab === 'motion' && <MotionPanel />}
+            {tab === 'generate' && <GeneratePanel />}
+          {tab === 'styles' && <StylesPanel />}
+          {tab === 'audio' && <AudioPanel />}
+          {tab === 'effects' && <EffectsPanel />}
+          {tab === 'color' && <ColorPanel />}
+          {tab === 'motion' && <MotionPanel />}
       </Suspense>
     </aside>
   );
