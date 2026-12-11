@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Download, Library, Redo2, Undo2 } from 'lucide-react';
 import type { Aspect } from '../../shared/types';
 import { ASPECT_ICON } from '../screens/Home';
 import { apply, redo, undo, useEditor } from '../state';
-import { ExportDialog } from './ExportDialog';
+const ExportDialog = lazy(() => import('./ExportDialog').then((m) => ({ default: m.ExportDialog })));
 import { LangPicker } from '../ui/LangPicker';
 
 export function TopBar() {
@@ -78,7 +78,7 @@ export function TopBar() {
       <button className="btn primary" onClick={() => setExporting(true)}>
         <Download size={15} /> {rendering ? `Exportando ${Math.round(rendering.progress * 100)} %` : 'Exportar'}
       </button>
-      {exporting && <ExportDialog onClose={() => setExporting(false)} />}
+      {exporting && (<Suspense fallback={null}><ExportDialog onClose={() => setExporting(false)} /></Suspense>)}
     </div>
   );
 }
