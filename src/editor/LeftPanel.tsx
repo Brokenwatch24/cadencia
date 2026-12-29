@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   AudioLines,
@@ -30,12 +30,12 @@ import { fmtTime } from '../../shared/ops';
 import { timelineWords, toLines } from '../../shared/transcript';
 import type { GraphicKind, MediaItem, TextProps } from '../../shared/types';
 import { api, apply, get, seek, set, toast, useEditor } from '../state';
-import { StylesPanel } from './StylesPanel';
-import { AudioPanel } from './AudioPanel';
-import { GeneratePanel } from './GeneratePanel';
-import { EffectsPanel } from './EffectsPanel';
-import { ColorPanel } from './ColorPanel';
-import { MotionPanel } from './MotionPanel';
+const StylesPanel = lazy(() => import('./StylesPanel').then((m) => ({ default: m.StylesPanel })));
+const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.AudioPanel })));
+const GeneratePanel = lazy(() => import('./GeneratePanel').then((m) => ({ default: m.GeneratePanel })));
+const EffectsPanel = lazy(() => import('./EffectsPanel').then((m) => ({ default: m.EffectsPanel })));
+const ColorPanel = lazy(() => import('./ColorPanel').then((m) => ({ default: m.ColorPanel })));
+const MotionPanel = lazy(() => import('./MotionPanel').then((m) => ({ default: m.MotionPanel })));
 import { STICKER_GROUPS, STICKER_LOOPS, STICKER_TEXT, TEMPLATES } from '../../shared/templates';
 import { locale, tr } from '../i18n';
 import { GRAPHIC_PRESETS } from '../../shared/graphics';
@@ -56,12 +56,14 @@ export function LeftPanel() {
       {tab === 'transcript' && <TranscriptPanel />}
       {tab === 'text' && <TextPanel />}
       {tab === 'history' && <HistoryPanel />}
-      {tab === 'generate' && <GeneratePanel />}
-      {tab === 'styles' && <StylesPanel />}
-      {tab === 'audio' && <AudioPanel />}
-      {tab === 'effects' && <EffectsPanel />}
-      {tab === 'color' && <ColorPanel />}
-      {tab === 'motion' && <MotionPanel />}
+      <Suspense fallback={<div className="empty"><Loader2 className="spin" size={16} /></div>}>
+            {tab === 'generate' && <GeneratePanel />}
+          {tab === 'styles' && <StylesPanel />}
+          {tab === 'audio' && <AudioPanel />}
+          {tab === 'effects' && <EffectsPanel />}
+          {tab === 'color' && <ColorPanel />}
+          {tab === 'motion' && <MotionPanel />}
+      </Suspense>
     </aside>
   );
 }
