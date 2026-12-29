@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { PlayerRef } from '@remotion/player';
 import type { Op } from '../shared/ops';
-import type { ClaudeState, ExportJob, HistoryState, Project, ServerEvent } from '../shared/types';
+import type { ClaudeState, ExportJob, HistoryState, Project, Render3DJob, ServerEvent } from '../shared/types';
 
 export type LeftTab = 'media' | 'transcript' | 'text' | 'styles' | 'generate' | 'audio' | 'effects' | 'color' | 'motion' | 'history';
 
@@ -29,6 +29,7 @@ interface EditorState {
   preview: Record<string, any> | null;
   composerFocus: number;
   exports: ExportJob[];
+  renders3d: Render3DJob[];
 }
 
 export const useEditor = create<EditorState>(() => ({
@@ -48,6 +49,7 @@ export const useEditor = create<EditorState>(() => ({
   preview: null,
   composerFocus: 0,
   exports: [],
+  renders3d: [],
 }));
 
 export const set = useEditor.setState;
@@ -114,6 +116,7 @@ export function connect(projectId: string) {
       loadPeaks(e.project);
     } else if (e.type === 'claude') set({ claude: e.claude });
     else if (e.type === 'export') set({ exports: e.jobs });
+    else if (e.type === 'render3d') set({ renders3d: e.jobs });
     else if (e.type === 'toast') toast(e.text, e.level);
   };
   sock.onclose = () => {

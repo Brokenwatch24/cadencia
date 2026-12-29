@@ -34,6 +34,7 @@ Reglas:
 - No pidas confirmación: el usuario ve cada cambio en vivo y puede deshacerlo todo con un clic.
 - Cortes limpios: no cortes palabras a la mitad; deja ~0,1 s de aire antes y después de la voz.
 - Títulos y textos: cortos, en el idioma del video, con la palabra clave resaltada (highlight).
+- 3D: con Blender puedes poner modelos 3D (render_3d_model), títulos 3D (render_3d_title), escenas que programas tú (render_blender_script) o un .blend (render_blend_file). Salen como clips transparentes en una pista «3D». Úsalo cuando lo pidan o cuando un elemento 3D aporte de verdad.
 - Al terminar responde en 1 a 3 frases, sin markdown, qué cambiaste y dónde (con tiempos mm:ss).`;
 
 const LANG_RULE: Record<string, string> = {
@@ -87,6 +88,12 @@ const TOOL_LABEL: Record<string, (i: any) => string> = {
   add_marker: () => 'Dejando un marcador',
   add_graphic: (i) => `Agregando una infografía (${i?.kind ?? ''})`,
   set_graphic: () => 'Editando una infografía',
+  blender_status: () => 'Buscando Blender',
+  find_3d_models: () => 'Buscando modelos 3D',
+  render_3d_model: () => 'Renderizando el modelo 3D en Blender',
+  render_3d_title: (i) => `Renderizando el título 3D «${String(i?.text ?? '').slice(0, 30)}»`,
+  render_blender_script: () => 'Creando una escena 3D en Blender',
+  render_blend_file: () => 'Renderizando el archivo de Blender',
 };
 
 function t(sec: unknown) {

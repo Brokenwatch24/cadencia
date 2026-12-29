@@ -14,6 +14,8 @@ export interface Settings {
   skipVersion?: string;
   /** idioma de la interfaz; Claude responde y escribe los textos en este idioma */
   lang?: 'en' | 'es' | 'zh';
+  /** ruta a blender.exe si no está en un sitio estándar */
+  blenderPath?: string;
 }
 
 const FILE = path.join(os.homedir(), '.cadencia', 'ajustes.json');

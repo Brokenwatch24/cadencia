@@ -52,6 +52,8 @@ Cadencia is a video editor that sits somewhere between CapCut and DaVinci Resolv
 
 **Animated infographics:** counter, bars, list, progress, quote, icon card, comparison and animated backgrounds. Insert them from *Titles* or let Claude create them, and edit them like any other text (font, color, position, animation).
 
+**3D with Blender:** if you have [Blender](https://www.blender.org) installed (free), Cadencia uses it in the background to drop 3D models (`.glb`, `.gltf`, `.obj`, `.fbx`, `.stl`, `.usdz`, `.blend`…) and 3D titles into your video, with a transparent background so they sit on top of your footage. You pick the entrance, the motion and the lighting in *Generate → 3D*, or ask Claude: "put this model spinning in the corner", "make a chrome 3D logo with my name". Claude can also write whole 3D scenes in Python for Blender, or render one of your `.blend` files.
+
 **And also:**
 - 9:16, 16:9, 1:1 and 4:5 formats, with TikTok, Reels and Shorts safe zones.
 - GPU-accelerated export (NVENC) if you have an NVIDIA card.
@@ -68,6 +70,7 @@ Cadencia is a video editor that sits somewhere between CapCut and DaVinci Resolv
 | [FFmpeg](https://ffmpeg.org) | Processing video and audio | `winget install Gyan.FFmpeg` |
 | [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) | Editing by chatting (with your Claude subscription) | `npm install -g @anthropic-ai/claude-code`, then run `claude` to sign in |
 | [Python](https://www.python.org) 3.10 – 3.12 *(optional)* | Local transcription, AI background and tracking | `winget install Python.Python.3.12` |
+| [Blender](https://www.blender.org) 4.2 or later *(optional)* | 3D models, 3D titles and 3D scenes | `winget install BlenderFoundation.Blender` (Steam works too) |
 
 After installing them, close and reopen the terminal so Windows can find them.
 
@@ -110,7 +113,7 @@ Type what you want in the panel on the right. If you first select a range on the
 
 The **1 2 3 4** picker next to *Send* sets how many options you want: with more than one, Claude prepares several versions in copies of the project and you choose which one to apply after watching them.
 
-Claude edits with the same tools as the interface, exposed as an [MCP](https://modelcontextprotocol.io) server: `cut_ranges`, `add_text`, `add_graphic`, `add_zoom`, `color_grade`, `speed_ramp`, `follow`, `multicam`, `apply_style` and many more. That's why everything it does can be tweaked by hand or undone.
+Claude edits with the same tools as the interface, exposed as an [MCP](https://modelcontextprotocol.io) server: `cut_ranges`, `add_text`, `add_graphic`, `render_3d_model`, `add_zoom`, `color_grade`, `speed_ramp`, `follow`, `multicam`, `apply_style` and many more. That's why everything it does can be tweaked by hand or undone.
 
 ## Community styles
 
@@ -157,6 +160,7 @@ The developer guide is in [CONTRIBUTING.md](CONTRIBUTING.md).
 - [ ] Web gallery of styles with previews
 - [x] Interface in English, Spanish and Chinese
 - [x] Series, options with preview and animated infographics
+- [x] 3D models, titles and scenes with Blender
 - [ ] More languages (Portuguese, French…): [how to translate](CONTRIBUTING.md#translating-the-ui)
 
 Want to help with one of these? Check the [open issues](https://github.com/Brokenwatch24/cadencia/issues).

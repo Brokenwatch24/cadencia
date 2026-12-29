@@ -52,6 +52,8 @@ Cadencia 是一款介于 CapCut（剪映国际版）和 DaVinci Resolve 之间�
 
 **动态信息图：** 计数器、柱状图、列表、进度环、引用、图标卡片、对比和动态背景。可以在*标题*面板中插入，也可以让 Claude 来创建，并像普通文字一样编辑（字体、颜色、位置、动画）。
 
+**用 Blender 做 3D：** 如果你安装了 [Blender](https://www.blender.org)（免费），Cadencia 会在后台调用它，把 3D 模型（`.glb`、`.gltf`、`.obj`、`.fbx`、`.stl`、`.usdz`、`.blend`……）和 3D 标题放进你的视频，背景透明，可以叠加在你的素材上。你可以在*生成 → 3D*中选择入场、运动和灯光，也可以直接让 Claude 来做："让这个模型在角落里旋转""用我的名字做一个镀铬 3D 标志"。Claude 还可以用 Python 为 Blender 编写完整的 3D 场景，或者渲染你的 `.blend` 文件。
+
 **此外：**
 - 支持 9:16、16:9、1:1 和 4:5 画幅，附带 TikTok、Reels 和 Shorts 安全区。
 - 如果你有 NVIDIA 显卡，导出时使用 GPU 加速（NVENC）。
@@ -68,6 +70,7 @@ Cadencia 是一款介于 CapCut（剪映国际版）和 DaVinci Resolve 之间�
 | [FFmpeg](https://ffmpeg.org) | 处理视频和音频 | `winget install Gyan.FFmpeg` |
 | [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) | 通过对话剪辑（使用你的 Claude 订阅） | `npm install -g @anthropic-ai/claude-code`，然后运行 `claude` 登录 |
 | [Python](https://www.python.org) 3.10 – 3.12 *（可选）* | 本地语音转写、AI 抠像和跟踪 | `winget install Python.Python.3.12` |
+| [Blender](https://www.blender.org) 4.2 或更高版本 *（可选）* | 3D 模型、3D 标题和 3D 场景 | `winget install BlenderFoundation.Blender`（Steam 版也可以） |
 
 安装完成后，关闭并重新打开终端，让 Windows 能找到它们。
 
@@ -110,7 +113,7 @@ Cadencia 会自动更新。每次打开时，它都会检查是否有[新版本]
 
 *发送*按钮旁的 **1 2 3 4** 选择器决定你要几个方案：选择多于一个时，Claude 会在项目副本中准备多个版本，你看过之后再决定应用哪一个。
 
-Claude 使用和界面相同的工具来编辑，这些工具以 [MCP](https://modelcontextprotocol.io) 服务器的形式提供：`cut_ranges`、`add_text`、`add_graphic`、`add_zoom`、`color_grade`、`speed_ramp`、`follow`、`multicam`、`apply_style` 等等。因此它做的一切都可以手动微调或撤销。
+Claude 使用和界面相同的工具来编辑，这些工具以 [MCP](https://modelcontextprotocol.io) 服务器的形式提供：`cut_ranges`、`add_text`、`add_graphic`、`render_3d_model`、`add_zoom`、`color_grade`、`speed_ramp`、`follow`、`multicam`、`apply_style` 等等。因此它做的一切都可以手动微调或撤销。
 
 ## 社区风格
 
@@ -157,6 +160,7 @@ Claude 使用和界面相同的工具来编辑，这些工具以 [MCP](https://m
 - [ ] 带预览的在线风格库
 - [x] 英语、西班牙语和中文界面
 - [x] 系列、可预览的多方案和动态信息图
+- [x] 用 Blender 制作 3D 模型、标题和场景
 - [ ] 更多语言（葡萄牙语、法语……）：[如何翻译](CONTRIBUTING.md#translating-the-ui)
 
 想参与其中某一项？请查看[未关闭的 issue](https://github.com/Brokenwatch24/cadencia/issues)。

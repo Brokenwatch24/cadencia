@@ -51,8 +51,21 @@ export async function probe(file: string) {
     hasAudio: !!a,
     codec: v?.codec_name ?? a?.codec_name,
     colorTransfer: v?.color_transfer as string | undefined,
+    alpha: hasAlpha(v),
   };
 }
+
+/** ¿El stream de video tiene transparencia? (PNG/ProRes 4444 por el formato de píxel; WebM VP8/VP9 por su etiqueta) */
+function hasAlpha(v: any): boolean {
+  if (!v) return false;
+  const tags = Object.fromEntries(Object.entries(v.tags ?? {}).map(([k, x]) => [k.toLowerCase(), String(x)]));
+  if (tags.alpha_mode === '1') return true;
+  const pf = String(v.pix_fmt ?? '');
+  return /^(rgba|bgra|argb|abgr|ya|yuva|gbrap|rgba64|bgra64)/.test(pf) || (v.codec_name === 'png' && pf === 'pal8');
+}
+
+/** decodificador que conserva la transparencia de WebM (el nativo de FFmpeg la descarta) */
+const alphaDecoder = (codec?: string) => (codec === 'vp9' ? ['-c:v', 'libvpx-vp9'] : codec === 'vp8' ? ['-c:v', 'libvpx'] : []);
 
 function kindOf(file: string): MediaItem['kind'] | null {
   const ext = path.extname(file).toLowerCase();
@@ -112,37 +125,42 @@ async function processMedia(pid: string, m: MediaItem) {
     fps: info.fps,
     hasAudio: info.hasAudio,
     codec: info.codec,
+    ...(info.alpha ? { alpha: true } : {}),
   });
+  m = { ...m, alpha: info.alpha || undefined, codec: info.codec };
 
   if (m.kind === 'image') {
-    const out = path.join(dir, 'image.jpg');
-    await run(['-y', '-i', m.path, '-vf', 'scale=min(1920\\,iw):-2', '-q:v', '3', out]);
+    // con transparencia se queda en PNG; si no, JPG (más ligero)
+    const out = path.join(dir, info.alpha ? 'image.png' : 'image.jpg');
+    await run(['-y', '-i', m.path, '-vf', 'scale=min(1920\\,iw):-2', ...(info.alpha ? [] : ['-q:v', '3']), out]);
     fs.mkdirSync(path.join(dir, 'thumbs'), { recursive: true });
     await run(['-y', '-i', m.path, '-vf', 'scale=-2:96', path.join(dir, 'thumbs', '001.jpg')]);
     update(pid, m.id, {
       status: 'ready',
       progress: 1,
-      proxyUrl: fileUrl(pid, 'media', m.id, 'image.jpg'),
+      proxyUrl: fileUrl(pid, 'media', m.id, info.alpha ? 'image.png' : 'image.jpg'),
       thumbs: { url: fileUrl(pid, 'media', m.id, 'thumbs'), count: 1, step: 4 },
     });
     return;
   }
 
   if (m.kind === 'video') {
-    await makeProxy(m.path, path.join(dir, 'proxy.mp4'), info.duration, info.width >= info.height, (p) =>
-      update(pid, m.id, { progress: p * 0.85 }),
-    );
+    // con transparencia el proxy es WebM VP9 con alfa (el visor lo muestra transparente); si no, H.264
+    const proxyName = info.alpha ? 'proxy.webm' : 'proxy.mp4';
+    const onProgress = (p: number) => update(pid, m.id, { progress: p * 0.85 });
+    if (info.alpha) await makeAlphaProxy(m.path, path.join(dir, proxyName), info.codec, info.duration, info.width >= info.height, onProgress);
+    else await makeProxy(m.path, path.join(dir, proxyName), info.duration, info.width >= info.height, onProgress);
     const step = Math.max(1, info.duration / 80);
     const tdir = path.join(dir, 'thumbs');
     fs.mkdirSync(tdir, { recursive: true });
-    await run(['-y', '-i', path.join(dir, 'proxy.mp4'), '-vf', `fps=1/${step.toFixed(3)},scale=-2:96`, '-q:v', '6', path.join(tdir, '%03d.jpg')]);
+    await run(['-y', '-i', path.join(dir, proxyName), '-vf', `fps=1/${step.toFixed(3)},scale=-2:96`, '-q:v', '6', path.join(tdir, '%03d.jpg')]);
     const count = fs.readdirSync(tdir).filter((f) => f.endsWith('.jpg')).length;
     update(pid, m.id, {
-      proxyUrl: fileUrl(pid, 'media', m.id, 'proxy.mp4'),
+      proxyUrl: fileUrl(pid, 'media', m.id, proxyName),
       thumbs: { url: fileUrl(pid, 'media', m.id, 'thumbs'), count, step },
     });
-    // intermedio de edición para exportar rápido (unos segundos con la GPU)
-    await ensureEditFile(pid, { ...m, width: info.width, height: info.height }).catch(() => undefined);
+    // intermedio de edición para exportar rápido (unos segundos con la GPU); con transparencia se exporta del original
+    if (!info.alpha) await ensureEditFile(pid, { ...m, width: info.width, height: info.height }).catch(() => undefined);
   } else {
     // audio: proxy en AAC para reproducción fluida
     await run(['-y', '-i', m.path, '-vn', '-c:a', 'aac', '-b:a', '160k', path.join(dir, 'proxy.m4a')]);
@@ -196,7 +214,8 @@ export function transcribeMissing(pid: string) {
  * (pocos fotogramas clave, 4K) cada salto cuesta más de un segundo. Con este archivo, milisegundos.
  */
 export async function ensureEditFile(pid: string, m: MediaItem): Promise<string | null> {
-  if (m.kind !== 'video') return null;
+  // el intermedio H.264 perdería la transparencia: esos medios se exportan desde el original
+  if (m.kind !== 'video' || m.alpha) return null;
   const out = path.join(mediaDir(pid, m.id), 'edit.mp4');
   if (fs.existsSync(out)) return out;
   const tmp = out + '.tmp.mp4';
@@ -209,6 +228,22 @@ export async function ensureEditFile(pid: string, m: MediaItem): Promise<string 
   await run(['-y', '-i', m.path, '-vf', `${scale}format=yuv420p`, ...video, '-g', '6', '-bf', '0', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', tmp]);
   fs.renameSync(tmp, out);
   return out;
+}
+
+/** Proxy con transparencia: WebM VP9 con alfa a 720 px (lo reproduce Chromium tal cual). */
+async function makeAlphaProxy(src: string, out: string, codec: string | undefined, duration: number, landscape: boolean, onProgress: (p: number) => void) {
+  const scale = landscape ? 'scale=-2:min(720\\,ih)' : 'scale=min(720\\,iw):-2';
+  await run(
+    [
+      '-y', ...alphaDecoder(codec), '-i', src, '-vf', `${scale},format=yuva420p`, '-r', '30',
+      '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '32', '-deadline', 'realtime', '-cpu-used', '8', '-row-mt', '1', '-auto-alt-ref', '0', '-g', '15',
+      '-c:a', 'libopus', '-b:a', '128k', '-progress', 'pipe:1', '-nostats', out,
+    ],
+    (line) => {
+      const mt = /^out_time_ms=(\d+)/.exec(line);
+      if (mt && duration > 0) onProgress(Math.min(1, Number(mt[1]) / 1e6 / duration));
+    },
+  );
 }
 
 async function makeProxy(src: string, out: string, duration: number, landscape: boolean, onProgress: (p: number) => void) {

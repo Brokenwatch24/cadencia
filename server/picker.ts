@@ -7,16 +7,22 @@ const SCRIPT = `
 Add-Type -AssemblyName System.Windows.Forms
 $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false; WindowState = 'Minimized' }
 $d = New-Object System.Windows.Forms.OpenFileDialog
-$d.Multiselect = $true
-$d.Title = 'Importar a Cadencia'
-$d.Filter = 'Video, audio e imagen|*.mp4;*.mov;*.mkv;*.m4v;*.webm;*.avi;*.mts;*.mp3;*.wav;*.m4a;*.aac;*.flac;*.ogg;*.png;*.jpg;*.jpeg;*.webp|Todos los archivos|*.*'
+$d.Multiselect = __MULTI__
+$d.Title = '__TITLE__'
+$d.Filter = '__FILTER__'
 if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { $d.FileNames -join [char]10 }
 $owner.Dispose()
 `;
 
-export function pickFiles(): Promise<string[]> {
+const MEDIA_FILTER = 'Video, audio e imagen|*.mp4;*.mov;*.mkv;*.m4v;*.webm;*.avi;*.mts;*.mp3;*.wav;*.m4a;*.aac;*.flac;*.ogg;*.png;*.jpg;*.jpeg;*.webp|Todos los archivos|*.*';
+
+export function pickFiles(opts: { filter?: string; title?: string; multi?: boolean } = {}): Promise<string[]> {
   if (process.platform !== 'win32') return Promise.reject(new Error('El selector nativo solo está disponible en Windows; arrastra los archivos.'));
-  const encoded = Buffer.from(SCRIPT, 'utf16le').toString('base64');
+  const quote = (s: string) => s.replace(/'/g, "''");
+  const script = SCRIPT.replace('__MULTI__', opts.multi === false ? '$false' : '$true')
+    .replace('__TITLE__', quote(opts.title ?? 'Importar a Cadencia'))
+    .replace('__FILTER__', quote(opts.filter ?? MEDIA_FILTER));
+  const encoded = Buffer.from(script, 'utf16le').toString('base64');
   return new Promise((resolve, reject) => {
     execFile(
       'powershell.exe',

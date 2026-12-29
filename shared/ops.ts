@@ -204,7 +204,7 @@ function deepMerge<T>(target: T, patch: any): T {
 export type Op =
   | { op: 'rename'; name: string }
   | { op: 'setAspect'; aspect: Aspect }
-  | { op: 'addTrack'; kind: Track['kind']; name?: string; below?: boolean }
+  | { op: 'addTrack'; kind: Track['kind']; name?: string; below?: boolean; above?: string }
   | { op: 'updateTrack'; id: string; patch: Partial<Omit<Track, 'id' | 'kind'>> }
   | { op: 'addMediaClip'; mediaId: string; trackId?: string; start?: number; sourceIn?: number; sourceOut?: number }
   | { op: 'addText'; start: number; dur: number; text?: Partial<TextProps>; trackId?: string }
@@ -276,8 +276,11 @@ export function applyOp(p: Project, o: Op, ctx: OpContext): string {
       let id = `${prefix}${n}`;
       while (p.tracks.some((t) => t.id === id)) id = `${prefix}${uid(3)}`;
       const track: Track = { id, kind: o.kind, name: o.name ?? id, muted: false, hidden: false, locked: false };
-      // video nuevo encima del resto de video; audio al final; `below` la pone debajo de las de su tipo
-      if (o.kind === 'audio') p.tracks.push(track);
+      // video nuevo encima del resto de video; audio al final; `below` la pone debajo de las de su tipo;
+      // `above` (id de pista) la pone justo encima de esa pista
+      const anchor = o.above ? p.tracks.findIndex((t) => t.id === o.above) : -1;
+      if (anchor >= 0) p.tracks.splice(anchor, 0, track);
+      else if (o.kind === 'audio') p.tracks.push(track);
       else if (o.below) {
         const lastOfKind = p.tracks.map((t) => t.kind).lastIndexOf(o.kind);
         p.tracks.splice(lastOfKind < 0 ? 0 : lastOfKind + 1, 0, track);

@@ -1,10 +1,11 @@
 // Panel Generar: conexión con ElevenLabs (llave fuera del proyecto, siempre enmascarada)
-// y generación de voz en off, música y efectos que se colocan en el cabezal o en el rango.
+// y generación de voz en off, música y efectos que se colocan en el cabezal o en el rango; y renders 3D con Blender.
 import { useEffect, useState } from 'react';
 import { KeyRound, Loader2, Mic, Music, Play, Sparkles, Trash2, Volume2, Zap } from 'lucide-react';
 import { projectDuration } from '../../shared/ops';
 import { api, toast, useEditor } from '../state';
 import { locale } from '../i18n';
+import { Render3DSection } from './Render3D';
 
 interface Conn {
   provider: string;
@@ -92,6 +93,7 @@ export function GeneratePanel() {
           </div>
         )}
         {conn?.set && !editing && <Generator onCredits={() => api.get('/api/gen/credits').then(setCredits).catch(() => undefined)} />}
+        <Render3DSection />
       </div>
     </>
   );

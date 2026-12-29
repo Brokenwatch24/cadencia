@@ -48,6 +48,8 @@ server/         local server: API, media, FFmpeg, export, Claude Code, MCP tools
   motion.ts       speed ramps, stabilization and tracking
   series.ts       series: episodes and the instructions Claude builds them from
   variants.ts     Claude's options (project copies to preview and choose from)
+  blender.ts      3D with Blender: finds Blender, queues renders, encodes them with transparency
+  blender_harness.py  runs inside Blender (headless): imports models, 3D titles, Claude's scenes, camera, lights, motion
   *_worker.py     local AI processes (transcription, segmentation, tracking)
 shared/         logic shared by the server, the interface and the renderer
   ops.ts          pure operations on the project (EVERY edit goes through here)

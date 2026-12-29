@@ -677,6 +677,140 @@ server.registerTool(
   },
 );
 
+// ---------------------------------------------------------------- 3D con Blender
+
+const R3D_COMMON = {
+  at: z.number().optional().describe('segundo del timeline donde se coloca (por defecto 0); usa -1 para solo añadirlo a Medios sin colocarlo'),
+  seconds: z.number().optional().describe('duración del render en segundos (por defecto 5; máx. 60)'),
+  transparent: z.boolean().optional().describe('fondo transparente para ponerlo encima del video (por defecto true)'),
+  background: z.string().optional().describe('color de fondo #rrggbb si transparent=false'),
+  engine: z.enum(['eevee', 'cycles']).optional().describe('eevee (rápido, por defecto) o cycles (realista, más lento, con GPU)'),
+  quality: z.enum(['draft', 'final']).optional().describe('draft = mitad de resolución para probar rápido'),
+  label: z.string().optional(),
+};
+const R3D_LOOK = {
+  intro: z.enum(['pop', 'spin', 'flip', 'rise', 'none']).optional().describe('entrada: pop (crece con rebote), spin (gira al entrar), flip, rise (sube), none'),
+  motion: z.enum(['turntable', 'float', 'swing', 'slow', 'none']).optional().describe('movimiento continuo: turntable (una vuelta completa, empalma en bucle), float (flota), swing (oscila), slow (gira despacio), none'),
+  lighting: z.enum(['studio', 'soft', 'dramatic', 'neon', 'none']).optional(),
+  angle: z.enum(['front', 'three_quarter', 'side', 'low', 'top']).optional().describe('ángulo de cámara'),
+  accent: z.string().optional().describe('color de acento #rrggbb (luces neón y modelos sin material)'),
+};
+
+async function render3d(body: Record<string, unknown>, what: string) {
+  const p = await getProject();
+  const at = typeof body.at === 'number' ? (body.at < 0 ? undefined : fr(body.at as number, p.fps)) : 0;
+  const job = await api<{ id: string; frames: number }>('/render3d', { method: 'POST', body: JSON.stringify({ ...body, at, author: 'claude', runId: RUN }) });
+  // render, conversión e importación (en el panel se ve el progreso); se consulta hasta que acaba
+  const t0 = Date.now();
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const j = await api<{ status: string; error?: string; mediaId?: string; clipId?: string; frame: number; frames: number; log?: string }>(`/render3d/${job.id}`);
+    if (j.status === 'done') return done(`${what}: render 3D listo (medio ${j.mediaId}${j.clipId ? `, clip ${j.clipId}` : ''}). Míralo con get_frames.`);
+    if (j.status === 'error') throw new Error(`${j.error ?? 'El render 3D falló'}${j.log ? `\n${j.log}` : ''}`);
+    if (j.status === 'cancelled') return text('El usuario canceló el render 3D.');
+    if (Date.now() - t0 > 40 * 60_000) return text(`El render sigue (${j.frame}/${j.frames} fotogramas, trabajo ${job.id}); aparecerá en el timeline al terminar.`);
+  }
+}
+
+server.registerTool(
+  'blender_status',
+  {
+    description: '¿Está Blender disponible para renders 3D? Devuelve la ruta y la versión. Llama a esto antes de la primera herramienta 3D.',
+    inputSchema: {},
+  },
+  async () => {
+    const r = await (await fetch(`${API}/api/blender`)).json();
+    return text(r.found ? `Blender encontrado: ${r.path}${r.version ? ` (versión ${r.version})` : ''}.` : 'Blender no está instalado o no lo encuentro. Pide al usuario que lo instale (blender.org, gratis) o que indique la ruta en Generar → 3D.');
+  },
+);
+
+server.registerTool(
+  'find_3d_models',
+  {
+    description: 'Busca modelos 3D (.glb .gltf .obj .fbx .stl .ply .usdz .blend) en las carpetas habituales del usuario (Descargas, Escritorio, Documentos, Objetos 3D) y los ya usados en el proyecto. Úsalo cuando el usuario mencione un modelo sin dar la ruta.',
+    inputSchema: { query: z.string().optional().describe('texto que debe aparecer en el nombre del archivo') },
+  },
+  async (a) => {
+    const r = await (await fetch(`${API}/api/blender/models?q=${encodeURIComponent(a.query ?? '')}&project=${PID}`)).json();
+    if (!r.length) return text('No encontré modelos 3D. Pide al usuario la ruta del archivo o que lo elija en Generar → 3D.');
+    return text(r.map((m: { path: string; size: number; mtime: number }) => `- ${m.path} (${(m.size / 1e6).toFixed(1)} MB, ${new Date(m.mtime).toISOString().slice(0, 10)})`).join('\n'));
+  },
+);
+
+server.registerTool(
+  'render_3d_model',
+  {
+    description:
+      'Importa un modelo 3D con Blender, lo centra, encuadra la cámara, lo ilumina, lo anima y lo coloca como clip de video (con fondo transparente por defecto, en una pista «3D» encima del video). ' +
+      'Tarda de segundos a unos minutos. Formatos: .glb .gltf .obj .fbx .stl .ply .usd/.usdz .blend (con .blend se añaden sus objetos; para renderizarlo con su propia cámara usa render_blend_file). ' +
+      'Los modelos sin material reciben uno del color de acento. floor=true añade la sombra en el suelo (solo con engine=cycles).',
+    inputSchema: {
+      path: z.string().describe('ruta absoluta al modelo'),
+      ...R3D_COMMON,
+      ...R3D_LOOK,
+      floor: z.boolean().optional(),
+      reverse: z.boolean().optional().describe('girar en sentido contrario'),
+      still: z.boolean().optional().describe('una imagen fija en vez de video'),
+    },
+  },
+  async (a) => render3d({ mode: 'model', ...a }, 'Modelo 3D'),
+);
+
+server.registerTool(
+  'render_3d_title',
+  {
+    description:
+      'Título en 3D real (letras extruidas y biseladas) renderizado con Blender y colocado como clip de video transparente. ' +
+      'finish: gloss, matte, metal, chrome o neon (brilla con su color). font: una fuente incluida (Anton, Bebas Neue, Poppins, Archivo Black…) o una del sistema. Admite saltos de línea.',
+    inputSchema: {
+      text: z.string(),
+      color: z.string().optional().describe('#rrggbb'),
+      finish: z.enum(['gloss', 'matte', 'metal', 'chrome', 'neon']).optional(),
+      font: z.string().optional(),
+      ...R3D_COMMON,
+      ...R3D_LOOK,
+    },
+  },
+  async (a) => render3d({ mode: 'title', ...a }, 'Título 3D'),
+);
+
+server.registerTool(
+  'render_blender_script',
+  {
+    description:
+      'Renderiza una escena 3D que TÚ escribes en Python (bpy, Blender 4–5) y la coloca como clip de video. La escena ya está vacía y configurada: tamaño del proyecto, fps, ' +
+      'fotogramas 1..FRAMES, PNG con transparencia si transparent=true, motor EEVEE (o Cycles). Variables: W, H, FPS, FRAMES, SECONDS, ACCENT (RGBA lineal), ASSETS (nombre de medio → ruta). ' +
+      'Ayudas: material(color_hex, roughness, metallic, emission) · add_text(body, font_path, extrude, bevel, size) · import_model(path) → objetos · normalize(objs, size) → (pivote, radio, z_suelo) · ' +
+      'frame_camera(radius, angle|(az,el), target, lens) · lights(style, radius) · area_light(name, az, el, dist, power, size, color) · set_world(scene, rgba, strength) · look_at(obj, target) · ' +
+      'animate(obj, fn(t, f)) (fn cambia el objeto en cada fotograma; t de 0 a 1) · motion(pivote, intro, loop, radius) · ease_out_cubic, ease_in_out, ease_out_back · log(msg). ' +
+      'Si no pones cámara o luces, se añaden solas. Si el script falla recibes el Traceback: corrígelo y vuelve a llamar. Prueba primero con quality=draft y seconds cortos.',
+    inputSchema: {
+      code: z.string().describe('código Python que construye y anima la escena (no llames a render)'),
+      ...R3D_COMMON,
+      lighting: z.enum(['studio', 'soft', 'dramatic', 'neon', 'none']).optional().describe('luces automáticas si el script no pone ninguna'),
+      accent: z.string().optional(),
+      still: z.boolean().optional(),
+    },
+  },
+  async (a) => render3d({ mode: 'script', ...a }, 'Escena 3D'),
+);
+
+server.registerTool(
+  'render_blend_file',
+  {
+    description:
+      'Renderiza un archivo .blend del usuario tal cual (su cámara, luces, materiales y animación) y lo coloca como clip. Por defecto usa el tamaño y los fotogramas del archivo; ' +
+      'override_size/override_frames los cambian por los del proyecto y `seconds`. transparent=true quita el fondo del mundo.',
+    inputSchema: {
+      path: z.string(),
+      override_size: z.boolean().optional(),
+      override_frames: z.boolean().optional(),
+      ...R3D_COMMON,
+    },
+  },
+  async (a) => render3d({ mode: 'blend', ...a }, 'Render del .blend'),
+);
+
 server.registerTool(
   'set_effects',
   {

@@ -10,6 +10,7 @@ import { claudeVersion, isRunning, resetSession, resolveRun, startRun, stopRun }
 import { PORT, PROJECTS_DIR, ROOT, mediaDir, projectDir, dataDir } from './config';
 import { findSilences, frameAt, importFiles, transcribeMissing } from './media';
 import { pickFiles } from './picker';
+import { blenderStatus, cancelRender, findBlender, findModels, getRender, listRenders, MODEL_FILTER, startRender } from './blender';
 import { systemFonts } from './fonts';
 import { connectionInfo, setKey } from './connections';
 import { applyLut, gradedSource, listLuts, removeLut, saveLut } from './luts';
@@ -361,9 +362,56 @@ app.put('/api/settings', (req, res) => {
       ...(req.body.author !== undefined ? { author: String(req.body.author) } : {}),
       ...(repo !== undefined ? { communityRepo: repo ? String(repo) : undefined } : {}),
       ...(['en', 'es', 'zh'].includes(req.body.lang) ? { lang: req.body.lang } : {}),
+      ...(req.body.blenderPath !== undefined ? { blenderPath: checkBlenderPath(req.body.blenderPath) } : {}),
     }),
     repo: repoOf(),
   });
+  if (req.body.blenderPath !== undefined) void findBlender(true);
+});
+
+/** ruta a Blender escrita por el usuario: debe ser el ejecutable (o la carpeta que lo contiene) */
+function checkBlenderPath(v: unknown) {
+  if (!v) return undefined;
+  let p = path.resolve(String(v).trim().replace(/^"|"$/g, ''));
+  if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, process.platform === 'win32' ? 'blender.exe' : 'blender');
+  if (!fs.existsSync(p) || !/^blender(\.exe)?$/i.test(path.basename(p))) throw new Error('No encuentro blender.exe en esa ruta');
+  return p;
+}
+
+// ---- 3D con Blender ----
+app.get(
+  '/api/blender',
+  wrap(async (req, res) => {
+    res.json(await blenderStatus(req.query.refresh === '1'));
+  }),
+);
+app.post(
+  '/api/blender/pick',
+  wrap(async (_req, res) => {
+    const files = await pickFiles({ filter: MODEL_FILTER, title: 'Modelo 3D para Cadencia', multi: false });
+    res.json({ path: files[0] ?? null });
+  }),
+);
+app.get('/api/blender/models', (req, res) => {
+  const project = typeof req.query.project === 'string' && store.exists(req.query.project) ? req.query.project : undefined;
+  res.json(findModels(String(req.query.q ?? ''), project));
+});
+app.get('/api/projects/:id/render3d', (req, res) => {
+  res.json(listRenders(pid(req)));
+});
+app.get('/api/projects/:id/render3d/:job', (req, res) => {
+  res.json(getRender(pid(req), String(req.params.job)));
+});
+app.post(
+  '/api/projects/:id/render3d',
+  wrap(async (req, res) => {
+    const { author, runId, ...body } = req.body ?? {};
+    res.json(await startRender(pid(req), body, author === 'claude' ? 'claude' : 'user', runId));
+  }),
+);
+app.post('/api/projects/:id/render3d/:job/cancel', (req, res) => {
+  cancelRender(pid(req), String(req.params.job));
+  res.json({ ok: true });
 });
 app.post('/api/styles/:sid/publish', (req, res) => {
   res.json(publishStyle(String(req.params.sid), getSettings().author));

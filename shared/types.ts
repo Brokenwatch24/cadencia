@@ -57,6 +57,10 @@ export interface MediaItem {
   bg?: { mode: 'blur' | 'remove'; amount: number; status: 'processing' | 'ready' | 'error'; progress?: number; error?: string };
   /** audio generado con IA */
   gen?: { kind: 'voice' | 'music' | 'sfx'; prompt: string; voiceId?: string };
+  /** el archivo tiene transparencia (PNG, WebM VP9 o ProRes 4444): se conserva en el visor y al exportar */
+  alpha?: boolean;
+  /** render 3D hecho con Blender */
+  gen3d?: { mode: Render3DMode; label: string; source?: string; jobId: string };
   /** medio creado a partir de otro (estabilizado o con rampa de velocidad); no se lista en Medios */
   derivedFrom?: string;
   derivedKind?: 'stab' | 'ramp';
@@ -404,10 +408,31 @@ export interface ExportJob {
 }
 
 // ---- WebSocket ----
+// ---- 3D con Blender ----
+
+export type Render3DMode = 'model' | 'title' | 'script' | 'blend';
+
+/** Un render 3D en Blender: se renderiza, se convierte a video (con transparencia) y se coloca en el timeline. */
+export interface Render3DJob {
+  id: string;
+  label: string;
+  mode: Render3DMode;
+  status: 'queued' | 'starting' | 'rendering' | 'encoding' | 'importing' | 'done' | 'error' | 'cancelled';
+  /** 0–1 */
+  progress: number;
+  frame: number;
+  frames: number;
+  error?: string;
+  mediaId?: string;
+  clipId?: string;
+  createdAt: number;
+}
+
 export type ServerEvent =
   | { type: 'project'; project: Project; history: HistoryState }
   | { type: 'claude'; claude: ClaudeState }
   | { type: 'export'; jobs: ExportJob[] }
+  | { type: 'render3d'; jobs: Render3DJob[] }
   | { type: 'toast'; level: 'info' | 'error'; text: string };
 
 // ---- Series ----

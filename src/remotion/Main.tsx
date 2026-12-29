@@ -53,7 +53,7 @@ export const Main: React.FC<MainProps> = ({ project, sourceBase, scale = 1, sour
                 <TextClip clip={c} baseW={base.w} baseH={base.h} />
               ) : (
                 <TransitionWrap enter={enter ?? undefined} exit={exitT ? { ...exitT, at: c.dur } : undefined} W={base.w} angle={project.multicam?.trackIds.includes(t.id) ? { mc: project.multicam, trackId: t.id, start: c.start } : undefined}>
-                  <VisualClip clip={c} media={m} W={base.w} H={base.h} src={src(m)!} audioSrc={cleanSrc(m)} alpha={m?.bg?.mode === 'remove' && m.bg.status === 'ready'} isImage={c.kind === 'image'} muted={t.muted} render={render} enter={enter ?? undefined} exit={exitT ? { ...exitT, at: c.dur } : undefined} />
+                  <VisualClip clip={c} media={m} W={base.w} H={base.h} src={src(m)!} audioSrc={cleanSrc(m)} alpha={!!m?.alpha || (m?.bg?.mode === 'remove' && m.bg.status === 'ready')} isImage={c.kind === 'image'} muted={t.muted} render={render} enter={enter ?? undefined} exit={exitT ? { ...exitT, at: c.dur } : undefined} />
                 </TransitionWrap>
               )}
             </Sequence>
