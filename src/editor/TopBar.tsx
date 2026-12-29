@@ -3,8 +3,10 @@ import { Download, Library, Redo2, Undo2 } from 'lucide-react';
 import type { Aspect } from '../../shared/types';
 import { ASPECT_ICON } from '../screens/Home';
 import { apply, redo, undo, useEditor } from '../state';
-const ExportDialog = lazy(() => import('./ExportDialog').then((m) => ({ default: m.ExportDialog })));
 import { LangPicker } from '../ui/LangPicker';
+
+// el diálogo de exportar se carga al pulsar Exportar
+const ExportDialog = lazy(() => import('./ExportDialog').then((m) => ({ default: m.ExportDialog })));
 
 export function TopBar() {
   const project = useEditor((s) => s.project)!;
@@ -78,7 +80,11 @@ export function TopBar() {
       <button className="btn primary" onClick={() => setExporting(true)}>
         <Download size={15} /> {rendering ? `Exportando ${Math.round(rendering.progress * 100)} %` : 'Exportar'}
       </button>
-      {exporting && (<Suspense fallback={null}><ExportDialog onClose={() => setExporting(false)} /></Suspense>)}
+      {exporting && (
+        <Suspense fallback={null}>
+          <ExportDialog onClose={() => setExporting(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

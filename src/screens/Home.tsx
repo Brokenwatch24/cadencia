@@ -4,7 +4,7 @@ import type { Aspect, ProjectSummary } from '../../shared/types';
 import { api, toast } from '../state';
 import { locale, tr } from '../i18n';
 import { LangPicker } from '../ui/LangPicker';
-import { SeriesSection } from './SeriesScreen';
+import { SeriesSection } from './SeriesSection';
 
 export const ASPECT_ICON: Record<Aspect, typeof Square> = {
   '9:16': RectangleVertical,

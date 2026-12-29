@@ -30,15 +30,18 @@ import { fmtTime } from '../../shared/ops';
 import { timelineWords, toLines } from '../../shared/transcript';
 import type { GraphicKind, MediaItem, TextProps } from '../../shared/types';
 import { api, apply, get, seek, set, toast, useEditor } from '../state';
+import { STICKER_GROUPS, STICKER_LOOPS, STICKER_TEXT, TEMPLATES } from '../../shared/templates';
+import { locale, tr } from '../i18n';
+import { GRAPHIC_PRESETS } from '../../shared/graphics';
+import { fontStack } from '../remotion/fonts';
+
+// paneles que no se ven al abrir el editor: se cargan la primera vez que se abren
 const StylesPanel = lazy(() => import('./StylesPanel').then((m) => ({ default: m.StylesPanel })));
 const AudioPanel = lazy(() => import('./AudioPanel').then((m) => ({ default: m.AudioPanel })));
 const GeneratePanel = lazy(() => import('./GeneratePanel').then((m) => ({ default: m.GeneratePanel })));
 const EffectsPanel = lazy(() => import('./EffectsPanel').then((m) => ({ default: m.EffectsPanel })));
 const ColorPanel = lazy(() => import('./ColorPanel').then((m) => ({ default: m.ColorPanel })));
 const MotionPanel = lazy(() => import('./MotionPanel').then((m) => ({ default: m.MotionPanel })));
-import { STICKER_GROUPS, STICKER_LOOPS, STICKER_TEXT, TEMPLATES } from '../../shared/templates';
-import { locale, tr } from '../i18n';
-import { GRAPHIC_PRESETS } from '../../shared/graphics';
 
 /** Los textos de ejemplo (plantillas, títulos) se insertan en el idioma de la interfaz. */
 const localText = (t: Partial<TextProps>): Partial<TextProps> => ({
@@ -46,7 +49,7 @@ const localText = (t: Partial<TextProps>): Partial<TextProps> => ({
   ...(t.content ? { content: tr(t.content) } : {}),
   ...(t.highlight ? { highlight: t.highlight.map((w) => tr(w)) } : {}),
 });
-import { fontStack } from '../remotion/fonts';
+
 
 export function LeftPanel() {
   const tab = useEditor((s) => s.leftTab);
@@ -56,13 +59,19 @@ export function LeftPanel() {
       {tab === 'transcript' && <TranscriptPanel />}
       {tab === 'text' && <TextPanel />}
       {tab === 'history' && <HistoryPanel />}
-      <Suspense fallback={<div className="empty"><Loader2 className="spin" size={16} /></div>}>
-            {tab === 'generate' && <GeneratePanel />}
-          {tab === 'styles' && <StylesPanel />}
-          {tab === 'audio' && <AudioPanel />}
-          {tab === 'effects' && <EffectsPanel />}
-          {tab === 'color' && <ColorPanel />}
-          {tab === 'motion' && <MotionPanel />}
+      <Suspense
+        fallback={
+          <div className="empty">
+            <Loader2 className="spin" size={16} />
+          </div>
+        }
+      >
+        {tab === 'generate' && <GeneratePanel />}
+        {tab === 'styles' && <StylesPanel />}
+        {tab === 'audio' && <AudioPanel />}
+        {tab === 'effects' && <EffectsPanel />}
+        {tab === 'color' && <ColorPanel />}
+        {tab === 'motion' && <MotionPanel />}
       </Suspense>
     </aside>
   );
